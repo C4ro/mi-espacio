@@ -7,6 +7,8 @@ import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
@@ -97,6 +99,18 @@ public class GuardService extends Service {
         String fg = Usage.foregroundPackage(this);
         if (fg == null || fg.equals(getPackageName()) || isSystemOk(fg)) return;
 
+        if (isOtherHomeApp(fg)) {
+            // Otra pantalla de inicio (la de Android o la de SoyMomo).
+            // Si Mi Espacio es la pantalla principal, la otra solo puede aparecer como
+            // "apps recientes" (botón ■): se deja pasar. Si no, se vuelve a Mi Espacio
+            // sin mostrar "no permitida", porque no es una app que ella haya abierto.
+            if (!isDefaultHome()) {
+                lastAction = now;
+                Ui.goHome(this);
+            }
+            return;
+        }
+
         if (!prefs.allowed().contains(fg)) {
             lastAction = now;
             Ui.goHome(this);
@@ -115,6 +129,31 @@ public class GuardService extends Service {
             lastUsageCheck = 0; // recalcular pronto por si un adulto dio más tiempo
             TimeUpActivity.show(this, fg);
         }
+    }
+
+    private Set<String> homeApps;
+    private long homeAppsAt;
+
+    /** ¿Es otra app de pantalla de inicio instalada (no Mi Espacio)? */
+    private boolean isOtherHomeApp(String pkg) {
+        long now = System.currentTimeMillis();
+        if (homeApps == null || now - homeAppsAt > 60_000) {
+            Set<String> s = new HashSet<>();
+            Intent home = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
+            for (ResolveInfo ri : getPackageManager().queryIntentActivities(home, 0)) {
+                s.add(ri.activityInfo.packageName);
+            }
+            s.remove(getPackageName());
+            homeApps = s;
+            homeAppsAt = now;
+        }
+        return homeApps.contains(pkg);
+    }
+
+    private boolean isDefaultHome() {
+        Intent home = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
+        ResolveInfo ri = getPackageManager().resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY);
+        return ri != null && ri.activityInfo != null && getPackageName().equals(ri.activityInfo.packageName);
     }
 
     private boolean isSystemOk(String pkg) {
