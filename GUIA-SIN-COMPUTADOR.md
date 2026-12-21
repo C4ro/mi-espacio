@@ -15,9 +15,19 @@ Abre **Play Store** e instálalos.
 
 ---
 
-## Parte 2: pasar el archivo a la tablet
+## Parte 2: descargar Mi Espacio en la tablet
 
-En el Mac está el archivo **MiEspacio.apk**, dentro de la carpeta MiEspacio.
+**Forma más simple:** en la tablet abre **Chrome** y escribe esta dirección:
+
+```
+https://github.com/C4ro/mi-espacio/releases/latest/download/MiEspacio.apk
+```
+
+Se descarga **MiEspacio.apk**. Toca **Abrir** en el aviso de descarga (o búscalo en la app **Archivos → Descargas**) y sigue con la Parte 3.
+
+Esa dirección siempre entrega la versión más nueva.
+
+**Si no tienes el archivo en la tablet, pásalo desde el Mac:**
 
 1. En el Mac, entra a **drive.google.com** con **la misma cuenta de Google de la tablet**.
 2. Arrastra **MiEspacio.apk** a Drive.
@@ -36,6 +46,17 @@ En el Mac está el archivo **MiEspacio.apk**, dentro de la carpeta MiEspacio.
 4. Si aparece **Google Play Protect** advirtiendo que la app es desconocida, toca **"Más detalles" → "Instalar de todas formas"**.
    Sale porque la app la hicimos nosotras y no viene de Play Store.
 5. Toca **Abrir**.
+
+---
+
+## Actualizaciones
+
+Mi Espacio se actualiza desde GitHub y no hay que volver a instalarlo a mano:
+
+- Una vez al día la tablet revisa si hay una versión nueva. Si la hay, aparece una notificación **"Hay una actualización de Mi Espacio"**.
+- Para instalarla: mantén presionado el candado 🔒 → PIN → en el resumen, sección **Actualizaciones**, toca **Instalar versión …**. También está el botón **Buscar actualizaciones** para revisar en el momento.
+- **La primera vez** Android pide permiso: activa **"Permitir de esta fuente"** para Mi Espacio, vuelve con ◀ y toca de nuevo el botón.
+- Después toca **Instalar** en la ventana de Android. Se mantiene toda la configuración (apps, tiempos, palabras y PIN).
 
 ---
 

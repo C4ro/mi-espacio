@@ -804,6 +804,8 @@ public class SetupActivity extends Activity {
                 else Toast.makeText(this, "Play Store no está instalada", Toast.LENGTH_SHORT).show();
             });
             c.addView(store, Ui.matchWrap(this, 10));
+            c.addView(Ui.sectionLabel(this, "Actualizaciones"));
+            c.addView(updateCard(), Ui.matchWrap(this, 12));
             TextView note = Ui.text(this, "Mientras el modo papás está abierto (15 minutos) no se bloquea nada.",
                     14, Ui.MUTED, false);
             note.setGravity(Gravity.CENTER);
@@ -823,6 +825,39 @@ public class SetupActivity extends Activity {
         });
         f.addView(go, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         root.addView(f);
+    }
+
+    private View updateCard() {
+        LinearLayout card = Ui.card(this);
+        final String available = Updater.availableName(this);
+        String sub;
+        if (available != null) {
+            sub = "Hay una versión nueva: " + available + ". Al instalarla se mantiene toda la configuración.";
+        } else {
+            long at = Updater.lastCheck(this);
+            sub = at == 0 ? "Todavía no se ha revisado." : "Última revisión: "
+                    + android.text.format.DateFormat.format("dd/MM/yyyy HH:mm", at);
+        }
+        card.addView(Ui.text(this, "Versión instalada: " + Updater.installedName(this), 16, Ui.INK, true));
+        TextView s = Ui.text(this, sub, 14, available != null ? Ui.TEAL_DARK : Ui.MUTED, available != null);
+        s.setPadding(0, dp(4), 0, dp(12));
+        card.addView(s);
+        Button b = available != null ? Ui.button(this, "Instalar versión " + available, Ui.ORANGE)
+                : Ui.outlineButton(this, "Buscar actualizaciones");
+        b.setOnClickListener(v -> {
+            if (available == null) {
+                Toast.makeText(this, "Buscando…", Toast.LENGTH_SHORT).show();
+                Updater.check(this, msg -> { Toast.makeText(this, msg, Toast.LENGTH_LONG).show(); show(SUMMARY); });
+            } else if (!Updater.canInstall(this)) {
+                Toast.makeText(this, "Activa \"Permitir de esta fuente\" y vuelve con ◀", Toast.LENGTH_LONG).show();
+                startActivity(Updater.installPermissionIntent(this));
+            } else {
+                Toast.makeText(this, "Descargando…", Toast.LENGTH_SHORT).show();
+                Updater.downloadAndInstall(this, msg -> Toast.makeText(this, msg, Toast.LENGTH_LONG).show());
+            }
+        });
+        card.addView(b, Ui.matchWrap(this, 0));
+        return card;
     }
 
     private void summaryRow(LinearLayout card, String emoji, String title, String sub, final int target, boolean editable) {

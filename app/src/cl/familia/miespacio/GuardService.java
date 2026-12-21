@@ -87,7 +87,43 @@ public class GuardService extends Service {
     @Override
     public IBinder onBind(Intent intent) { return null; }
 
+    private long lastUpdateLook;
+
+    /** Una vez por hora mira si toca buscar actualizaciones (máximo una consulta al día). */
+    private void updates() {
+        long now = System.currentTimeMillis();
+        if (now - lastUpdateLook < 60 * 60 * 1000L) return;
+        lastUpdateLook = now;
+        Updater.checkIfDue(this);
+        String name = Updater.availableName(this);
+        android.content.SharedPreferences sp = getSharedPreferences("updates", MODE_PRIVATE);
+        if (name != null && !name.equals(sp.getString("notified", ""))) {
+            sp.edit().putString("notified", name).apply();
+            notifyUpdate(name);
+        }
+    }
+
+    private void notifyUpdate(String name) {
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        Notification.Builder b;
+        if (Build.VERSION.SDK_INT >= 26) {
+            nm.createNotificationChannel(new NotificationChannel("updates", "Actualizaciones",
+                    NotificationManager.IMPORTANCE_DEFAULT));
+            b = new Notification.Builder(this, "updates");
+        } else {
+            b = new Notification.Builder(this);
+        }
+        PendingIntent pi = PendingIntent.getActivity(this, 1, new Intent(this, MainActivity.class), 0);
+        nm.notify(2, b.setSmallIcon(R.drawable.ic_launcher)
+                .setContentTitle("Hay una actualización de Mi Espacio")
+                .setContentText("Versión " + name + ". Instálala desde el modo papás (candado + PIN).")
+                .setContentIntent(pi)
+                .setAutoCancel(true)
+                .build());
+    }
+
     private void check() {
+        try { updates(); } catch (Exception ignored) { }
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
         if (!pm.isInteractive()) return;                         // pantalla apagada
         if (!prefs.setupDone() || prefs.parentUnlocked()) return; // configurando o adulto usando la tablet

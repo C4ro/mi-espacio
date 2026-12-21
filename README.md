@@ -19,7 +19,19 @@ Reemplaza la interfaz de SoyMomo sin modificar el sistema operativo y deja la ta
 | Con un Mac o PC por cable USB (incluye optimizaciones automáticas) | [GUIA.md](GUIA.md) |
 | Solo desde la tablet, con el APK | [GUIA-SIN-COMPUTADOR.md](GUIA-SIN-COMPUTADOR.md) |
 
-El APK compilado está en [`MiEspacio.apk`](MiEspacio.apk).
+Descarga siempre la última versión desde [Releases](https://github.com/C4ro/mi-espacio/releases/latest) o directo en la tablet con:
+
+```
+https://github.com/C4ro/mi-espacio/releases/latest/download/MiEspacio.apk
+```
+
+## Actualizaciones automáticas
+
+1. Cada cambio en `app/` que llega a `main` activa el flujo [`publicar.yml`](.github/workflows/publicar.yml): compila, firma con el secreto `FIRMA_JKS_BASE64` y publica un release `v<número>` con `MiEspacio.apk`.
+2. La tablet consulta una vez al día la API de GitHub (`releases/latest`). Si hay un número de versión mayor, avisa con una notificación.
+3. En el modo papás, sección **Actualizaciones**, se descarga e instala con el instalador de Android. Se conserva la configuración porque la firma es la misma.
+
+Requisitos: repositorio **público** (la tablet descarga sin iniciar sesión) y el secreto `FIRMA_JKS_BASE64` con la clave en base64 (`base64 -i mi-espacio.jks | pbcopy` en Mac).
 
 ## Scripts (`scripts/`)
 
@@ -55,6 +67,8 @@ app/
     WordFilterService.java  filtro de palabras (servicio de accesibilidad)
     BlockedWordActivity.java aviso de palabra bloqueada
     TimeUpActivity.java     aviso de tiempo terminado y tiempo extra
+    Updater.java            busca, descarga e instala versiones nuevas desde GitHub
+    UpdateReceiver.java     resultado del instalador de Android
     Prefs.java, Usage.java  configuración guardada y cálculo del tiempo de uso
     Ui.java, FlowLayout.java componentes de interfaz
 mockups/                    diseños de las pantallas (HTML y PNG)
