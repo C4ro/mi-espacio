@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mi Espacio — mockups</title>
+<style>
+  /* Medidas en dp, igual que el código. Tablet 8" vertical ≈ 600 × 960 dp. */
+  :root{
+    --teal:#2A9D8F; --orange:#F4A261; --ink:#264653;
+    --bgtop:#E0F4F1; --bgbot:#FFF3E0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Roboto,"Noto Sans","Segoe UI",Arial,sans-serif;background:#d9d9d9;display:flex;flex-wrap:wrap;gap:40px;padding:40px}
+  .device{width:600px;height:960px;background:#000;display:flex;flex-direction:column;overflow:hidden;position:relative}
+  .statusbar{height:24px;background:rgba(0,0,0,.18);color:#fff;font-size:14px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;position:absolute;top:0;left:0;right:0;z-index:5}
+  .statusbar.solid{position:static;background:#1f6f66}
+  .navbar{height:48px;background:#000;display:flex;align-items:center;justify-content:space-around;color:#fff;font-size:20px;flex:none}
+  .navbar span{opacity:.85}
+  .screen{flex:1;position:relative;overflow:hidden}
+  .kid{background:linear-gradient(var(--bgtop),var(--bgbot));padding:44px 20px 20px;display:flex;flex-direction:column}
+  .top{display:flex;align-items:center}
+  .top .texts{flex:1}
+  .clock{font-size:34px;font-weight:700;color:var(--ink);line-height:1.15}
+  .status{font-size:17px;color:var(--teal);margin-top:2px}
+  .lock{font-size:26px;opacity:.45;padding:10px 0 10px 20px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding-top:24px}
+  .tile{background:#fff;border-radius:22px;box-shadow:0 2px 6px rgba(0,0,0,.14);padding:14px;display:flex;flex-direction:column;align-items:center}
+  .icon{width:72px;height:72px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:40px}
+  .tile .label{font-size:15px;font-weight:700;color:var(--ink);text-align:center;padding-top:8px;line-height:1.2}
+  .empty{font-size:20px;color:var(--ink);text-align:center;padding:40px 20px 20px;line-height:1.5}
+  .center{justify-content:center;align-items:center;text-align:center;padding:32px}
+  .big{font-size:30px;font-weight:700;color:var(--ink)}
+  .body{font-size:20px;color:var(--ink);padding:16px 0 32px}
+  .btn{display:block;border-radius:14px;color:#fff;font-size:17px;padding:12px 18px;text-align:center}
+  .btn.teal{background:var(--teal)} .btn.orange{background:var(--orange)} .btn.ink{background:var(--ink)}
+  .stack .btn{width:260px;margin-top:12px}
+  /* Diálogo del PIN (AlertDialog Material) */
+  .scrim{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center}
+  .dialog{width:440px;background:#fff;border-radius:4px;box-shadow:0 12px 32px rgba(0,0,0,.4);padding:24px 24px 8px}
+  .dialog h3{font-size:20px;font-weight:500;color:#222}
+  .dialog .field{margin:20px 0 6px;border-bottom:2px solid var(--teal);text-align:center;font-size:24px;letter-spacing:10px;padding-bottom:6px;color:#222}
+  .dialog .actions{display:flex;justify-content:flex-end;gap:8px;padding:14px 0 8px}
+  .dialog .actions span{color:#008577;font-weight:500;font-size:15px;padding:8px 10px;text-transform:uppercase}
+  .dialog ul{list-style:none;margin-top:10px}
+  .dialog li{font-size:17px;padding:14px 0;color:#222}
+  .keyboard{position:absolute;bottom:0;left:0;right:0;height:260px;background:#e9eaee;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px}
+  .keyboard div{background:#fff;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:24px;color:#333;box-shadow:0 1px 0 rgba(0,0,0,.15)}
+  /* Pantallas de papás: tema Material Light con barra de título */
+  .adult{background:#fafafa;display:flex;flex-direction:column}
+  .actionbar{height:56px;background:#008577;color:#fff;font-size:20px;font-weight:500;display:flex;align-items:center;padding:0 16px;box-shadow:0 2px 4px rgba(0,0,0,.25);flex:none}
+  .adult .content{padding:20px;overflow:hidden}
+  .sec{font-size:21px;font-weight:700;color:var(--ink);padding:22px 0 6px}
+  .sec:first-child{padding-top:0}
+  .note{font-size:16px;color:#555;padding-bottom:8px}
+  .adult .btn{margin-bottom:10px}
+  .switch{display:flex;align-items:center;justify-content:space-between;font-size:17px;color:#222;padding:6px 0 10px}
+  .sw{width:36px;height:14px;border-radius:7px;background:#80cbc4;position:relative}
+  .sw::after{content:"";position:absolute;right:-4px;top:-3px;width:20px;height:20px;border-radius:50%;background:#009688;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+  .row{display:flex;align-items:center;padding:6px 0}
+  .row .ic{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+  .cb{width:18px;height:18px;border:2px solid #757575;border-radius:2px;margin:0 12px 0 14px;flex:none}
+  .cb.on{background:#009688;border-color:#009688;position:relative}
+  .cb.on::after{content:"";position:absolute;left:4px;top:0;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+  .row .t{font-size:17px;color:#222}
+  .toast{position:absolute;bottom:70px;left:50%;transform:translateX(-50%);background:#323232;color:#fff;font-size:15px;padding:12px 22px;border-radius:24px}
+</style>
+</head>
+<body>
+
+<!-- 1. Inicio con apps -->
+<div class="device" id="s1">
+  <div class="statusbar"><span>16:35</span><span>▾ ▮ 82%</span></div>
+  <div class="screen kid">
+    <div class="top">
+      <div class="texts"><div class="clock">16:35</div><div class="status">Te quedan 1 h 20 min hoy</div></div>
+      <div class="lock">🔒</div>
+    </div>
+    <div class="grid">
+      <div class="tile"><div class="icon" style="background:#7FB8E6">🧩</div><div class="label">Bloques Locos</div></div>
+      <div class="tile"><div class="icon" style="background:#F6C85F">🎨</div><div class="label">Colorear</div></div>
+      <div class="tile"><div class="icon" style="background:#9CD08F">🐾</div><div class="label">Granja Feliz</div></div>
+      <div class="tile"><div class="icon" style="background:#C9A3E6">🔤</div><div class="label">Letras y Sonidos</div></div>
+      <div class="tile"><div class="icon" style="background:#F28B82">🚗</div><div class="label">Carreritas</div></div>
+      <div class="tile"><div class="icon" style="background:#FF6B6B">▶️</div><div class="label">YouTube Kids</div></div>
+    </div>
+  </div>
+  <div class="navbar"><span>◀</span><span>●</span><span>■</span></div>
+</div>
+
+<!-- 2. Inicio en hora de dormir -->
+<div class="device" id="s2">
+  <div class="statusbar"><span>21:12</span><span>▾ ▮ 40%</span></div>
+  <div class="screen kid">
+    <div class="top">
+      <div class="texts"><div class="clock">21:12</div><div class="status">🌙 Es hora de descansar</div></div>
+      <div class="lock">🔒</div>
+    </div>
+    <div class="empty">Las apps vuelven mañana a las 07:00.<br>¡Que descanses! 🌙</div>
+  </div>
+  <div class="navbar"><span>◀</span><span>●</span><span>■</span></div>
+</div>
+
+<!-- 3. Aviso de tiempo terminado (aparece encima del juego) -->
+<div class="device" id="s3">
+  <div class="statusbar"><span>18:02</span><span>▾ ▮ 61%</span></div>
+  <div class="screen kid center stack" style="display:flex;flex-direction:column">
+    <div class="big">⏰ ¡Se acabó el tiempo de hoy!</div>
+    <div class="body">Lo pasaste bien. Mañana hay más.</div>
+    <span class="btn teal">Volver al inicio</span>
+    <span class="btn orange">Papás: dar más tiempo</span>
+  </div>
+  <div class="navbar"><span>◀</span><span>●</span><span>■</span></div>
+</div>
+
+<!-- 4. PIN de papás (mantener presionado el candado) -->
+<div class="device" id="s4">
+  <div class="statusbar"><span>16:36</span><span>▾ ▮ 82%</span></div>
+  <div class="screen kid">
+    <div class="top">
+      <div class="texts"><div class="clock">16:36</div><div class="status">Te quedan 1 h 19 min hoy</div></div>
+      <div class="lock">🔒</div>
+    </div>
+    <div class="grid">
+      <div class="tile"><div class="icon" style="background:#7FB8E6">🧩</div><div class="label">Bloques Locos</div></div>
+      <div class="tile"><div class="icon" style="background:#F6C85F">🎨</div><div class="label">Colorear</div></div>
+      <div class="tile"><div class="icon" style="background:#9CD08F">🐾</div><div class="label">Granja Feliz</div></div>
+    </div>
+    <div class="scrim" style="align-items:flex-start;padding-top:170px">
+      <div class="dialog">
+        <h3>PIN de papás</h3>
+        <div class="field">••••</div>
+        <div class="actions"><span>Cancelar</span><span>Entrar</span></div>
+      </div>
+    </div>
+    <div class="keyboard">
+      <div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div>
+      <div>7</div><div>8</div><div>9</div><div>⌫</div><div>0</div><div>✓</div>
+    </div>
+  </div>
+  <div class="navbar"><span>◀</span><span>●</span><span>■</span></div>
+</div>
+
+<!-- 5. Modo papás -->
+<div class="device" id="s5">
+  <div class="statusbar solid"><span>16:37</span><span>▾ ▮ 82%</span></div>
+  <div class="screen adult">
+    <div class="actionbar">Modo papás</div>
+    <div class="content">
+      <div class="sec">Apps permitidas</div>
+      <div class="note">6 apps visibles en la pantalla de inicio.</div>
+      <span class="btn teal">Elegir apps</span>
+      <div class="sec">Tiempo de pantalla por día</div>
+      <div class="note">Límite: 2 h &nbsp;·&nbsp; Usado hoy: 41 min</div>
+      <span class="btn teal">Cambiar límite diario</span>
+      <span class="btn orange">Dar 30 minutos extra hoy</span>
+      <div class="sec">Hora de dormir</div>
+      <div class="switch"><span>Bloquear apps en la noche</span><span class="sw"></span></div>
+      <div class="note">Desde 21:00 hasta 07:00</div>
+      <span class="btn teal">Cambiar hora de inicio</span>
+      <span class="btn teal">Cambiar hora de término</span>
+      <div class="sec">PIN y tablet</div>
+      <span class="btn teal">Cambiar PIN</span>
+    </div>
+  </div>
+  <div class="navbar"><span>◀</span><span>●</span><span>■</span></div>
+</div>
+
+<!-- 6. Elegir apps -->
+<div class="device" id="s6">
+  <div class="statusbar solid"><span>16:38</span><span>▾ ▮ 82%</span></div>
+  <div class="screen adult">
+    <div class="actionbar">Apps permitidas</div>
+    <div class="content" style="padding:16px">
+      <div class="note" style="padding-bottom:16px">Marca las apps que puede usar. Las demás quedan ocultas y bloqueadas.</div>
+      <div class="row"><div class="ic" style="background:#7FB8E6">🧩</div><div class="cb on"></div><span class="t">Bloques Locos</span></div>
+      <div class="row"><div class="ic" style="background:#E0E0E0">🧮</div><div class="cb"></div><span class="t">Calculadora</span></div>
+      <div class="row"><div class="ic" style="background:#E0E0E0">📷</div><div class="cb"></div><span class="t">Cámara</span></div>
+      <div class="row"><div class="ic" style="background:#F28B82">🚗</div><div class="cb on"></div><span class="t">Carreritas</span></div>
+      <div class="row"><div class="ic" style="background:#F6C85F">🎨</div><div class="cb on"></div><span class="t">Colorear</span></div>
+      <div class="row"><div class="ic" style="background:#E0E0E0">🌐</div><div class="cb"></div><span class="t">Chrome</span></div>
+      <div class="row"><div class="ic" style="background:#E0E0E0">🖼️</div><div class="cb"></div><span class="t">Galería</span></div>
+      <div class="row"><div class="ic" style="background:#9CD08F">🐾</div><div class="cb on"></div><span class="t">Granja Feliz</span></div>
+      <div class="row"><div class="ic" style="background:#C9A3E6">🔤</div><div class="cb on"></div><span class="t">Letras y Sonidos</span></div>
+      <div class="row"><div class="ic" style="background:#E0E0E0">🛍️</div><div class="cb"></div><span class="t">Play Store</span></div>
+      <div class="row"><div class="ic" style="background:#E0E0E0">⚙️</div><div class="cb"></div><span class="t">Ajustes</span></div>
+      <div class="row"><div class="ic" style="background:#FF6B6B">▶️</div><div class="cb on"></div><span class="t">YouTube Kids</span></div>
+    </div>
+  </div>
+  <div class="navbar"><span>◀</span><span>●</span><span>■</span></div>
+</div>
+
+</body>
+</html>

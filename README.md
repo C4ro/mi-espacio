@@ -1,0 +1,68 @@
+# Mi Espacio
+
+Pantalla de inicio infantil para la tablet **SoyMomo Pro V1** (Android 9, 2 GB de RAM).
+Reemplaza la interfaz de SoyMomo sin modificar el sistema operativo y deja la tablet optimizada.
+
+## Qué hace
+
+- **Asistente de configuración** en 4 pasos: apps permitidas, tiempo de pantalla, palabras bloqueadas y PIN de papás.
+- **Apps permitidas:** solo se ven y se pueden abrir las apps elegidas. Si se abre otra, la tablet vuelve sola al inicio. Cada app puede tener su propio límite diario.
+- **Tiempo de pantalla:** un límite para lunes a viernes y otro para el fin de semana, más hora de dormir con las noches que se elijan.
+- **Palabras bloqueadas:** si se escribe una (por ejemplo "roblox" o "mr beast") en un buscador o cuadro de texto, se borra y aparece un aviso. Usa el servicio de accesibilidad de Android, no guarda ni envía lo que se escribe y no lee contraseñas.
+- **Modo papás:** se abre manteniendo presionado el candado 🔒 del inicio. Pide el PIN y da 15 minutos sin bloqueos para entrar a Ajustes o Play Store.
+- **Tiempo extra:** cuando se acaba el tiempo, un adulto puede dar 15, 30 o 60 minutos con el PIN.
+
+## Instalación
+
+| Forma | Guía |
+|---|---|
+| Con un Mac o PC por cable USB (incluye optimizaciones automáticas) | [GUIA.md](GUIA.md) |
+| Solo desde la tablet, con el APK | [GUIA-SIN-COMPUTADOR.md](GUIA-SIN-COMPUTADOR.md) |
+
+El APK compilado está en [`MiEspacio.apk`](MiEspacio.apk).
+
+## Scripts (`scripts/`)
+
+| Script | Qué hace |
+|---|---|
+| `instalar-mac.sh` / `instalar-windows.bat` | Instala la app, da el permiso de uso, la deja como pantalla de inicio, desactiva SoyMomo y las apps de fábrica que se elijan, restringe el segundo plano, acelera las animaciones, borra la caché y precompila las apps. Anota lo desactivado en `desactivadas.txt`. |
+| `deshacer-mac.sh` / `deshacer-windows.bat` | Revierte todo lo anterior y desinstala Mi Espacio. |
+
+Opciones de `instalar-mac.sh`: `--todo-si` (responde sí a todo) y `--rapido` (se salta la precompilación).
+
+## Compilar
+
+Requiere JDK 17 o superior y el Android SDK (`platforms;android-34` y `build-tools;36.0.0`). No usa Gradle ni Android Studio.
+
+```bash
+export ANDROID_HOME=/ruta/al/android-sdk
+./build.sh            # genera MiEspacio.apk
+./empaquetar.sh       # genera dist/MiEspacio-instalador.zip (APK + guías + scripts)
+```
+
+`build.sh` firma con `firma/mi-espacio.jks` y, si no existe, crea una clave nueva. **Esa carpeta no se sube al repositorio.** Guarda la clave en un lugar seguro: las versiones nuevas deben firmarse con la misma clave para instalarse encima de la anterior sin perder la configuración.
+
+## Estructura
+
+```
+app/
+  AndroidManifest.xml
+  res/                      ícono, textos y configuración del filtro de palabras
+  src/cl/familia/miespacio/
+    MainActivity.java       pantalla de inicio infantil
+    SetupActivity.java      asistente (bienvenida, apps, tiempo, palabras, PIN, resumen) y modo papás
+    GuardService.java       vigila la app abierta y aplica límites y hora de dormir
+    WordFilterService.java  filtro de palabras (servicio de accesibilidad)
+    BlockedWordActivity.java aviso de palabra bloqueada
+    TimeUpActivity.java     aviso de tiempo terminado y tiempo extra
+    Prefs.java, Usage.java  configuración guardada y cálculo del tiempo de uso
+    Ui.java, FlowLayout.java componentes de interfaz
+mockups/                    diseños de las pantallas (HTML y PNG)
+scripts/                    instaladores para Mac y Windows
+```
+
+## Límites conocidos
+
+- El panel de notificaciones (Wi-Fi, brillo) sigue accesible: bloquearlo requiere modificar el sistema.
+- El filtro de palabras no lee el texto dibujado dentro de juegos (por ejemplo el chat de Roblox) ni la búsqueda por voz. Tampoco filtra lo que aparece en pantalla, solo lo que se escribe.
+- No hay control remoto desde el celular. Para eso se puede usar Google Family Link en paralelo.

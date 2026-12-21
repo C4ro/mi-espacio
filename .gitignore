@@ -1,0 +1,16 @@
+# Compilación
+build/
+dist/
+
+# Clave de firma: no subirla al repositorio
+firma/
+*.jks
+*.keystore
+
+# Archivos generados al usar los scripts
+scripts/platform-tools/
+platform-tools/
+desactivadas*.txt
+
+.DS_Store
+*.idsig

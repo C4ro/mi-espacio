@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mi Espacio</string>
+    <string name="setup_title">Configurar Mi Espacio</string>
+    <string name="word_filter_name">Mi Espacio: filtro de palabras</string>
+    <string name="word_filter_description">Revisa lo que se escribe en buscadores y cuadros de texto para borrar las palabras que los papás bloquearon en Mi Espacio. No guarda ni envía lo que se escribe, y no lee contraseñas.</string>
+</resources>
