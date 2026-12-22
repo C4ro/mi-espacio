@@ -8,7 +8,11 @@ import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
+import android.os.Build;
 import android.os.Handler;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.view.MotionEvent;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -78,17 +82,38 @@ public class MainActivity extends Activity {
         texts.addView(status);
         top.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
 
+        // Candado del modo papás: separado del borde (la funda tapa la orilla),
+        // vibra al tocarlo y otra vez cuando se completa la presión larga.
         TextView lock = Ui.text(this, "🔒", 26, Ui.INK, false);
-        lock.setPadding(pad, pad / 2, 0, pad / 2);
+        lock.setGravity(Gravity.CENTER);
+        lock.setPadding(pad / 2, pad / 2, pad / 2, pad / 2);
         lock.setAlpha(0.45f);
+        lock.setOnTouchListener((v, e) -> {
+            switch (e.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    vibrate(25);
+                    v.animate().alpha(1f).scaleX(1.3f).scaleY(1.3f).setDuration(450).start();
+                    break;
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL:
+                    v.animate().alpha(0.45f).scaleX(1f).scaleY(1f).setDuration(150).start();
+                    break;
+            }
+            return false; // deja que funcionen el toque y la presión larga
+        });
         lock.setOnClickListener(v ->
                 Toast.makeText(this, "Mantén presionado para el modo papás", Toast.LENGTH_SHORT).show());
         lock.setOnLongClickListener(v -> {
+            vibrate(80);
             Ui.askPin(this, () -> startActivity(
                     new Intent(this, SetupActivity.class).putExtra(SetupActivity.EXTRA_EDIT, true)));
             return true;
         });
-        top.addView(lock);
+        LinearLayout.LayoutParams lockLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lockLp.leftMargin = pad;
+        lockLp.rightMargin = Ui.dp(this, 40);
+        top.addView(lock, lockLp);
         root.addView(top);
 
         grid = new GridView(this);
@@ -166,10 +191,13 @@ public class MainActivity extends Activity {
         clock.setText(DateFormat.getTimeInstance(DateFormat.SHORT).format(new Date()));
         int left = Usage.remainingMin(this, prefs);
         boolean bedtime = prefs.isBedtimeNow();
-        blocked = bedtime || left <= 0;
+        int pause = prefs.breakRemainingMin();
+        blocked = bedtime || left <= 0 || pause > 0;
 
         if (bedtime) {
             status.setText("🌙 Es hora de descansar");
+        } else if (pause > 0 && left > 0) {
+            status.setText("🧘 Descanso: las apps vuelven en " + formatMin(pause));
         } else if (left == Integer.MAX_VALUE) {
             status.setText("¡Hola! Elige qué quieres hacer");
         } else if (left <= 0) {
@@ -181,6 +209,8 @@ public class MainActivity extends Activity {
         if (blocked) {
             empty.setText(bedtime
                     ? "Las apps vuelven mañana a las " + Prefs.hhmm(prefs.bedEnd()) + ".\n¡Que descanses! 🌙"
+                    : left > 0
+                    ? "Un descanso para los ojos 👀\nEstira el cuerpo, toma agua\no mira por la ventana."
                     : "Las apps vuelven mañana.\nPuedes leer, dibujar o jugar afuera ☀️");
             empty.setVisibility(View.VISIBLE);
             grid.setVisibility(View.GONE);
@@ -191,6 +221,16 @@ public class MainActivity extends Activity {
         } else {
             empty.setVisibility(View.GONE);
             grid.setVisibility(View.VISIBLE);
+        }
+    }
+
+    private void vibrate(long ms) {
+        Vibrator vib = (Vibrator) getSystemService(VIBRATOR_SERVICE);
+        if (vib == null || !vib.hasVibrator()) return;
+        if (Build.VERSION.SDK_INT >= 26) {
+            vib.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE));
+        } else {
+            vib.vibrate(ms);
         }
     }
 

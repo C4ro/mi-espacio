@@ -26,7 +26,7 @@ public class TimeUpActivity extends Activity {
         c.startActivity(i);
     }
 
-    private enum Reason { BEDTIME, GENERAL, APP, NONE }
+    private enum Reason { BEDTIME, BREAK, GENERAL, APP, NONE }
 
     private TextView title, body;
     private String pkg;
@@ -73,6 +73,10 @@ public class TimeUpActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        update();
+    }
+
+    private void update() {
         Prefs p = new Prefs(this);
         pkg = getIntent().getStringExtra(EXTRA_PKG);
         Map<String, Long> usage = Usage.todayByPackage(this);
@@ -80,6 +84,14 @@ public class TimeUpActivity extends Activity {
             reason = Reason.BEDTIME;
             title.setText("🌙 Hora de descansar");
             body.setText("Las apps vuelven a las " + Prefs.hhmm(p.bedEnd()) + ".");
+        } else if (p.breakRemainingMin() > 0) {
+            reason = Reason.BREAK;
+            int left = p.breakRemainingMin();
+            title.setText("🧘 ¡Hora de un descanso!");
+            body.setText("Llevas " + Ui.formatMin(p.continuousMin()) + " seguidos.\nLas apps vuelven en "
+                    + Ui.formatMin(left) + ".\nEstira el cuerpo, toma agua o mira algo lejos 👀");
+            handler.removeCallbacks(refresh);
+            handler.postDelayed(refresh, 30_000);
         } else if (Usage.remainingMin(this, p, usage) <= 0) {
             reason = Reason.GENERAL;
             title.setText("⏰ ¡Se acabó el tiempo de hoy!");
@@ -92,6 +104,15 @@ public class TimeUpActivity extends Activity {
             reason = Reason.NONE;
             goHome();
         }
+    }
+
+    private final android.os.Handler handler = new android.os.Handler();
+    private final Runnable refresh = this::update;
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        handler.removeCallbacks(refresh);
     }
 
     private String label(String p) {
@@ -114,6 +135,13 @@ public class TimeUpActivity extends Activity {
                     Map<String, Long> usage = Usage.todayByPackage(this);
                     if (reason == Reason.BEDTIME) {
                         p.setBedtimeOverrideUntil(System.currentTimeMillis() + m * 60000L);
+                    }
+                    if (reason == Reason.BREAK) {
+                        // Termina el descanso y deja m minutos más antes del próximo.
+                        long now = System.currentTimeMillis();
+                        p.setBreakUntil(0);
+                        long start = now - Math.max(0, p.continuousMin() - m) * 60_000L;
+                        p.setSession(start, now);
                     }
                     if (Usage.remainingMin(this, p, usage) <= 0) {
                         // Suma lo usado de más, para que queden m minutos reales.

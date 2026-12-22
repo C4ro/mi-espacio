@@ -82,6 +82,29 @@ final class Prefs {
     void setLimitWeekday(int m) { sp.edit().putInt("limitWeekday", m).apply(); }
     void setLimitWeekend(int m) { sp.edit().putInt("limitWeekend", m).apply(); }
 
+    // ---- Uso seguido: máximo de minutos sin pausa y largo del descanso ----
+    int continuousMin() { return sp.getInt("continuousMin", 60); }   // 0 = sin límite
+    void setContinuousMin(int m) { sp.edit().putInt("continuousMin", m).apply(); }
+    int breakMin() { return sp.getInt("breakMin", 15); }
+    void setBreakMin(int m) { sp.edit().putInt("breakMin", m).apply(); }
+
+    /** Inicio de la sesión de uso seguido actual (0 = no hay). */
+    long sessionStart() { return sp.getLong("sessionStart", 0); }
+    long sessionLastActive() { return sp.getLong("sessionLast", 0); }
+    void setSession(long start, long last) {
+        sp.edit().putLong("sessionStart", start).putLong("sessionLast", last).apply();
+    }
+
+    long breakUntil() { return sp.getLong("breakUntil", 0); }
+    void setBreakUntil(long t) { sp.edit().putLong("breakUntil", t).apply(); }
+
+    /** Minutos que faltan para terminar el descanso (0 si no hay descanso). */
+    int breakRemainingMin() {
+        long left = breakUntil() - System.currentTimeMillis();
+        if (left <= 0 || continuousMin() == 0) return 0;
+        return (int) ((left + 59_999) / 60_000);
+    }
+
     static boolean isWeekend() {
         int d = Calendar.getInstance().get(Calendar.DAY_OF_WEEK);
         return d == Calendar.SATURDAY || d == Calendar.SUNDAY;

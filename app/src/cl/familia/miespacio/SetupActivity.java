@@ -50,6 +50,9 @@ public class SetupActivity extends Activity {
     private static final int WELCOME = 0, APPS = 1, TIME = 2, WORDS = 3, PIN = 4, SUMMARY = 5;
     private static final int[] LIMIT_STEPS = {30, 60, 90, 120, 150, 180, 210, 240, 0};
     private static final String[] LIMIT_LABELS = {"30 min", "1 h", "2 h", "3 h", "4 h", "Sin límite"};
+    private static final int[] CONT_STEPS = {20, 30, 45, 60, 90, 120, 0};
+    private static final String[] CONT_LABELS = {"20 min", "45 min", "1 h 30", "Sin límite"};
+    private static final int[] BREAK_STEPS = {5, 10, 15, 20, 30};
 
     private Prefs prefs;
     private boolean editMode;          // entró desde el candado (ya configurada)
@@ -424,6 +427,7 @@ public class SetupActivity extends Activity {
         LinearLayout c = body();
         c.addView(limitCard("Lunes a viernes", prefs.limitWeekday(), prefs::setLimitWeekday), Ui.matchWrap(this, 14));
         c.addView(limitCard("Sábado y domingo", prefs.limitWeekend(), prefs::setLimitWeekend), Ui.matchWrap(this, 14));
+        c.addView(continuousCard(), Ui.matchWrap(this, 14));
 
         // Hora de dormir
         LinearLayout bed = Ui.card(this);
@@ -478,6 +482,49 @@ public class SetupActivity extends Activity {
     interface IntSetter { void set(int v); }
 
     private View limitCard(String title, int current, final IntSetter setter) {
+        return limitCard(title, current, setter, LIMIT_STEPS, LIMIT_LABELS);
+    }
+
+    /** Uso seguido máximo + largo del descanso. */
+    private View continuousCard() {
+        LinearLayout card = (LinearLayout) limitCard("⏸ Uso seguido máximo", prefs.continuousMin(), m -> {
+            boolean changed = (m == 0) != (prefs.continuousMin() == 0);
+            prefs.setContinuousMin(m);
+            if (changed) show(TIME); // mostrar u ocultar la elección del descanso
+        }, CONT_STEPS, CONT_LABELS);
+        TextView hint = Ui.text(this, "Dentro del tiempo del día, cuánto puede usar la tablet sin parar.",
+                14, Ui.MUTED, false);
+        hint.setPadding(0, dp(2), 0, 0);
+        card.addView(hint, 1);
+
+        if (prefs.continuousMin() > 0) {
+            TextView t = Ui.text(this, "Después, descanso de:", 14, Ui.MUTED, false);
+            t.setPadding(0, dp(16), 0, dp(6));
+            card.addView(t);
+            LinearLayout row = new LinearLayout(this);
+            for (int i = 0; i < BREAK_STEPS.length; i++) {
+                final int m = BREAK_STEPS[i];
+                boolean on = prefs.breakMin() == m;
+                TextView chip = Ui.text(this, m + " min", 14, on ? Color.WHITE : Ui.MUTED, true);
+                chip.setGravity(Gravity.CENTER);
+                chip.setBackground(Ui.rounded(this, on ? Ui.TEAL : Ui.SOFT, 10));
+                chip.setPadding(0, dp(9), 0, dp(9));
+                chip.setOnClickListener(v -> { prefs.setBreakMin(m); show(TIME); });
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
+                if (i > 0) lp.leftMargin = dp(6);
+                row.addView(chip, lp);
+            }
+            card.addView(row);
+            TextView how = Ui.text(this, "Durante el descanso las apps se bloquean. Si apaga la pantalla o "
+                    + "deja la tablet ese mismo rato, el contador vuelve a cero.", 13, Ui.MUTED, false);
+            how.setPadding(0, dp(10), 0, 0);
+            card.addView(how);
+        }
+        return card;
+    }
+
+    private View limitCard(String title, int current, final IntSetter setter,
+                           final int[] steps, String[] labels) {
         LinearLayout card = Ui.card(this);
         LinearLayout top = new LinearLayout(this);
         top.setGravity(Gravity.CENTER_VERTICAL);
@@ -488,15 +535,15 @@ public class SetupActivity extends Activity {
         card.addView(top);
 
         SeekBar bar = new SeekBar(this);
-        bar.setMax(LIMIT_STEPS.length - 1);
-        int idx = LIMIT_STEPS.length - 1;
-        for (int i = 0; i < LIMIT_STEPS.length; i++) if (LIMIT_STEPS[i] == current) idx = i;
+        bar.setMax(steps.length - 1);
+        int idx = steps.length - 1;
+        for (int i = 0; i < steps.length; i++) if (steps[i] == current) idx = i;
         bar.setProgress(idx);
         bar.setPadding(dp(10), dp(18), dp(10), dp(8));
         bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             public void onProgressChanged(SeekBar s, int p, boolean user) {
-                setter.set(LIMIT_STEPS[p]);
-                value.setText(Ui.formatMin(LIMIT_STEPS[p]));
+                setter.set(steps[p]);
+                value.setText(Ui.formatMin(steps[p]));
             }
             public void onStartTrackingTouch(SeekBar s) { }
             public void onStopTrackingTouch(SeekBar s) { }
@@ -504,9 +551,9 @@ public class SetupActivity extends Activity {
         card.addView(bar);
 
         LinearLayout scale = new LinearLayout(this);
-        for (int i = 0; i < LIMIT_LABELS.length; i++) {
-            TextView t = Ui.text(this, LIMIT_LABELS[i], 12, Color.parseColor("#9AA5A9"), false);
-            t.setGravity(i == 0 ? Gravity.START : i == LIMIT_LABELS.length - 1 ? Gravity.END : Gravity.CENTER);
+        for (int i = 0; i < labels.length; i++) {
+            TextView t = Ui.text(this, labels[i], 12, Color.parseColor("#9AA5A9"), false);
+            t.setGravity(i == 0 ? Gravity.START : i == labels.length - 1 ? Gravity.END : Gravity.CENTER);
             scale.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         }
         card.addView(scale);
@@ -775,6 +822,11 @@ public class SetupActivity extends Activity {
         summaryRow(card, "📱", appsSummaryTitle(), appsSummaryText(), APPS, true);
         summaryRow(card, "⏱", Ui.formatMin(prefs.limitWeekday()) + " de lunes a viernes · "
                 + Ui.formatMin(prefs.limitWeekend()) + " fin de semana", "Se reinicia cada día a medianoche", TIME, true);
+        summaryRow(card, "⏸", prefs.continuousMin() > 0
+                        ? "Máximo " + Ui.formatMin(prefs.continuousMin()) + " seguidos"
+                        : "Sin límite de uso seguido",
+                prefs.continuousMin() > 0 ? "Luego " + prefs.breakMin() + " min de descanso" : "Puede usarla sin pausas",
+                TIME, true);
         summaryRow(card, "🌙", prefs.bedtimeOn()
                         ? "Dormir de " + Prefs.hhmm(prefs.bedStart()) + " a " + Prefs.hhmm(prefs.bedEnd())
                         : "Sin hora de dormir",

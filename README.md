@@ -8,6 +8,7 @@ Reemplaza la interfaz de SoyMomo sin modificar el sistema operativo y deja la ta
 - **Asistente de configuración** en 4 pasos: apps permitidas, tiempo de pantalla, palabras bloqueadas y PIN de papás.
 - **Apps permitidas:** solo se ven y se pueden abrir las apps elegidas. Si se abre otra, la tablet vuelve sola al inicio. Cada app puede tener su propio límite diario.
 - **Tiempo de pantalla:** un límite para lunes a viernes y otro para el fin de semana, más hora de dormir con las noches que se elijan.
+- **Uso seguido máximo:** dentro del tiempo del día, cuánto puede usarla sin parar (por ejemplo 1 hora) y luego un descanso obligatorio (5 a 30 minutos). Avisa 5 minutos antes.
 - **Palabras bloqueadas:** si se escribe una (por ejemplo "roblox" o "mr beast") en un buscador o cuadro de texto, se borra y aparece un aviso. Usa el servicio de accesibilidad de Android, no guarda ni envía lo que se escribe y no lee contraseñas.
 - **Modo papás:** se abre manteniendo presionado el candado 🔒 del inicio. Pide el PIN y da 15 minutos sin bloqueos para entrar a Ajustes o Play Store.
 - **Tiempo extra:** cuando se acaba el tiempo, un adulto puede dar 15, 30 o 60 minutos con el PIN.

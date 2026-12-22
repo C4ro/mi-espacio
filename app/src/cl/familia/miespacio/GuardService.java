@@ -154,6 +154,8 @@ public class GuardService extends Service {
             return;
         }
 
+        if (continuousCheck(now, fg)) return;
+
         if (now - lastUsageCheck > USAGE_REFRESH_MS) {
             usage = Usage.todayByPackage(this);
             lastUsageCheck = now;
@@ -165,6 +167,48 @@ public class GuardService extends Service {
             lastUsageCheck = 0; // recalcular pronto por si un adulto dio más tiempo
             TimeUpActivity.show(this, fg);
         }
+    }
+
+    private boolean warned;
+
+    /**
+     * Límite de uso seguido. Una sesión dura mientras use apps sin una pausa
+     * (pantalla apagada o en el inicio) tan larga como el descanso configurado.
+     * Al pasar el máximo, las apps se bloquean durante el descanso.
+     * Devuelve true si mostró el aviso.
+     */
+    private boolean continuousCheck(long now, String fg) {
+        int max = prefs.continuousMin();
+        if (max <= 0) return false;
+        long breakMs = prefs.breakMin() * 60_000L;
+
+        if (prefs.breakUntil() > now) {
+            lastAction = now;
+            TimeUpActivity.show(this, fg);
+            return true;
+        }
+
+        long start = prefs.sessionStart();
+        long last = prefs.sessionLastActive();
+        if (start == 0 || now - last >= breakMs) {
+            start = now;   // descansó lo suficiente: empieza una sesión nueva
+            warned = false;
+        }
+        prefs.setSession(start, now);
+
+        long used = now - start;
+        if (used >= max * 60_000L) {
+            prefs.setBreakUntil(now + breakMs);
+            prefs.setSession(0, 0);
+            lastAction = now;
+            TimeUpActivity.show(this, fg);
+            return true;
+        }
+        if (!warned && max >= 10 && used >= (max - 5) * 60_000L) {
+            warned = true;
+            Toast.makeText(this, "En 5 minutos toca un descanso 🧘", Toast.LENGTH_LONG).show();
+        }
+        return false;
     }
 
     private Set<String> homeApps;
