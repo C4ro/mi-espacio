@@ -31,6 +31,7 @@ public class TimeUpActivity extends Activity {
     private TextView title, body;
     private String pkg;
     private Reason reason = Reason.NONE;
+    private boolean mediaStopped;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -67,6 +68,7 @@ public class TimeUpActivity extends Activity {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        mediaStopped = false; // otro bloqueo: volver a detener lo que suene
         setIntent(intent);
     }
 
@@ -103,6 +105,10 @@ public class TimeUpActivity extends Activity {
         } else {
             reason = Reason.NONE;
             goHome();
+        }
+        if (reason != Reason.NONE && !mediaStopped) {
+            mediaStopped = true;
+            Ui.stopMedia(this, pkg);
         }
     }
 

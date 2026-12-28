@@ -150,6 +150,7 @@ public class GuardService extends Service {
         if (!prefs.allowed().contains(fg)) {
             lastAction = now;
             Ui.goHome(this);
+            Ui.stopMedia(this, fg);
             Toast.makeText(this, "Esa app no está permitida", Toast.LENGTH_SHORT).show();
             return;
         }

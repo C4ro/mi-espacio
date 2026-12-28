@@ -185,6 +185,33 @@ final class Ui {
                 .show();
     }
 
+    private static final android.media.AudioManager.OnAudioFocusChangeListener NO_OP = f -> { };
+
+    /**
+     * Detiene el video o la música que siga sonando detrás de un bloqueo.
+     * 1) Pide el foco de audio de forma permanente: YouTube y casi todas las apps se pausan.
+     * 2) Envía la tecla "pausa" a la app que esté reproduciendo.
+     * 3) Unos segundos después cierra la app bloqueada si quedó en segundo plano.
+     */
+    static void stopMedia(final Context c, final String pkg) {
+        final Context app = c.getApplicationContext();
+        android.media.AudioManager am = (android.media.AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
+        if (am != null) {
+            am.requestAudioFocus(NO_OP, android.media.AudioManager.STREAM_MUSIC,
+                    android.media.AudioManager.AUDIOFOCUS_GAIN);
+            long t = android.os.SystemClock.uptimeMillis();
+            int code = android.view.KeyEvent.KEYCODE_MEDIA_PAUSE;
+            am.dispatchMediaKeyEvent(new android.view.KeyEvent(t, t, android.view.KeyEvent.ACTION_DOWN, code, 0));
+            am.dispatchMediaKeyEvent(new android.view.KeyEvent(t, t, android.view.KeyEvent.ACTION_UP, code, 0));
+        }
+        if (pkg != null && !pkg.equals(app.getPackageName())) {
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+                android.app.ActivityManager m = (android.app.ActivityManager) app.getSystemService(Context.ACTIVITY_SERVICE);
+                if (m != null) m.killBackgroundProcesses(pkg);
+            }, 3000);
+        }
+    }
+
     static void goHome(Context c) {
         Intent i = new Intent(c, MainActivity.class);
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
