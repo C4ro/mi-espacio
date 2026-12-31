@@ -192,9 +192,12 @@ public class MainActivity extends Activity {
         int left = Usage.remainingMin(this, prefs);
         boolean bedtime = prefs.isBedtimeNow();
         int pause = prefs.breakRemainingMin();
-        blocked = bedtime || left <= 0 || pause > 0;
+        boolean paused = prefs.remotePaused();
+        blocked = bedtime || left <= 0 || pause > 0 || paused;
 
-        if (bedtime) {
+        if (paused) {
+            status.setText("⏸ La tablet está en pausa");
+        } else if (bedtime) {
             status.setText("🌙 Es hora de descansar");
         } else if (pause > 0 && left > 0) {
             status.setText("🧘 Descanso: las apps vuelven en " + formatMin(pause));
@@ -207,7 +210,9 @@ public class MainActivity extends Activity {
         }
 
         if (blocked) {
-            empty.setText(bedtime
+            empty.setText(paused
+                    ? "Un adulto pausó la tablet.\nVuelve cuando la liberen 😊"
+                    : bedtime
                     ? "Las apps vuelven mañana a las " + Prefs.hhmm(prefs.bedEnd()) + ".\n¡Que descanses! 🌙"
                     : left > 0
                     ? "Un descanso para los ojos 👀\nEstira el cuerpo, toma agua\no mira por la ventana."

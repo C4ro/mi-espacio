@@ -124,6 +124,7 @@ public class GuardService extends Service {
 
     private void check() {
         try { updates(); } catch (Exception ignored) { }
+        try { Remote.maybeSync(this); } catch (Exception ignored) { }
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
         if (!pm.isInteractive()) return;                         // pantalla apagada
         if (!prefs.setupDone() || prefs.parentUnlocked()) return; // configurando o adulto usando la tablet
@@ -134,6 +135,12 @@ public class GuardService extends Service {
 
         String fg = Usage.foregroundPackage(this);
         if (fg == null || fg.equals(getPackageName()) || isSystemOk(fg)) return;
+
+        if (prefs.remotePaused()) {          // pausada desde el celular de los papás
+            lastAction = now;
+            TimeUpActivity.show(this, fg);
+            return;
+        }
 
         if (isOtherHomeApp(fg)) {
             // Otra pantalla de inicio (la de Android o la de SoyMomo).
@@ -152,6 +159,10 @@ public class GuardService extends Service {
             Ui.goHome(this);
             Ui.stopMedia(this, fg);
             Toast.makeText(this, "Esa app no está permitida", Toast.LENGTH_SHORT).show();
+            if (!fg.equals(lastBlockedApp)) {
+                lastBlockedApp = fg;
+                Remote.event(this, "blocked_app", Remote.label(this, fg));
+            }
             return;
         }
 
@@ -163,6 +174,8 @@ public class GuardService extends Service {
         }
         boolean generalOver = Usage.remainingMin(this, prefs, usage) <= 0;
         boolean appOver = Usage.appRemainingMin(prefs, fg, usage) <= 0;
+        if (generalOver) Remote.eventOncePerDay(this, "timeup", "");
+        else if (appOver) Remote.eventOncePerDay(this, "app_timeup", Remote.label(this, fg));
         if (prefs.isBedtimeNow() || generalOver || appOver) {
             lastAction = now;
             lastUsageCheck = 0; // recalcular pronto por si un adulto dio más tiempo
@@ -171,6 +184,7 @@ public class GuardService extends Service {
     }
 
     private boolean warned;
+    private String lastBlockedApp;
 
     /**
      * Límite de uso seguido. Una sesión dura mientras use apps sin una pausa
@@ -200,6 +214,7 @@ public class GuardService extends Service {
         long used = now - start;
         if (used >= max * 60_000L) {
             prefs.setBreakUntil(now + breakMs);
+            Remote.event(this, "break", prefs.breakMin() + " min");
             prefs.setSession(0, 0);
             lastAction = now;
             TimeUpActivity.show(this, fg);

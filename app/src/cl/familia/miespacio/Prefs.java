@@ -105,6 +105,10 @@ final class Prefs {
         return (int) ((left + 59_999) / 60_000);
     }
 
+    // ---- Pausa puesta desde el celular de los papás ----
+    boolean remotePaused() { return sp.getBoolean("remotePaused", false); }
+    void setRemotePaused(boolean on) { sp.edit().putBoolean("remotePaused", on).apply(); }
+
     static boolean isWeekend() {
         int d = Calendar.getInstance().get(Calendar.DAY_OF_WEEK);
         return d == Calendar.SATURDAY || d == Calendar.SUNDAY;

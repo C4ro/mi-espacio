@@ -26,9 +26,10 @@ public class TimeUpActivity extends Activity {
         c.startActivity(i);
     }
 
-    private enum Reason { BEDTIME, BREAK, GENERAL, APP, NONE }
+    private enum Reason { PAUSED, BEDTIME, BREAK, GENERAL, APP, NONE }
 
     private TextView title, body;
+    private Button parents;
     private String pkg;
     private Reason reason = Reason.NONE;
     private boolean mediaStopped;
@@ -58,7 +59,7 @@ public class TimeUpActivity extends Activity {
         ok.setOnClickListener(v -> goHome());
         root.addView(ok, lp);
 
-        Button parents = Ui.button(this, "Papás: dar más tiempo", Ui.ORANGE);
+        parents = Ui.button(this, "Papás: dar más tiempo", Ui.ORANGE);
         parents.setOnClickListener(v -> Ui.askPin(this, this::extraTimeDialog));
         root.addView(parents, lp);
 
@@ -82,19 +83,27 @@ public class TimeUpActivity extends Activity {
         Prefs p = new Prefs(this);
         pkg = getIntent().getStringExtra(EXTRA_PKG);
         Map<String, Long> usage = Usage.todayByPackage(this);
-        if (p.isBedtimeNow()) {
+        handler.removeCallbacks(refresh);
+        handler.postDelayed(refresh, 20_000); // por si los papás cambian algo desde el celular
+        if (p.remotePaused()) {
+            reason = Reason.PAUSED;
+            title.setText("⏸ La tablet está en pausa");
+            body.setText("Un adulto la pausó desde su celular.\nVuelve cuando la liberen.");
+            parents.setText("Papás: quitar la pausa");
+        } else if (p.isBedtimeNow()) {
+            parents.setText("Papás: dar más tiempo");
             reason = Reason.BEDTIME;
             title.setText("🌙 Hora de descansar");
             body.setText("Las apps vuelven a las " + Prefs.hhmm(p.bedEnd()) + ".");
         } else if (p.breakRemainingMin() > 0) {
+            parents.setText("Papás: dar más tiempo");
             reason = Reason.BREAK;
             int left = p.breakRemainingMin();
             title.setText("🧘 ¡Hora de un descanso!");
             body.setText("Llevas " + Ui.formatMin(p.continuousMin()) + " seguidos.\nLas apps vuelven en "
                     + Ui.formatMin(left) + ".\nEstira el cuerpo, toma agua o mira algo lejos 👀");
-            handler.removeCallbacks(refresh);
-            handler.postDelayed(refresh, 30_000);
         } else if (Usage.remainingMin(this, p, usage) <= 0) {
+            parents.setText("Papás: dar más tiempo");
             reason = Reason.GENERAL;
             title.setText("⏰ ¡Se acabó el tiempo de hoy!");
             body.setText("Lo pasaste bien. Mañana hay más.");
@@ -130,37 +139,50 @@ public class TimeUpActivity extends Activity {
         }
     }
 
+    /**
+     * Da m minutos reales de uso: termina la hora de dormir o el descanso si están activos
+     * y suma lo necesario al límite del día (y al de la app, si se indica). También lo usa el celular.
+     */
+    static void grantExtra(Context c, int m, String pkg) {
+        Prefs p = new Prefs(c);
+        long now = System.currentTimeMillis();
+        Map<String, Long> usage = Usage.todayByPackage(c);
+        if (p.isBedtimeNow()) p.setBedtimeOverrideUntil(now + m * 60000L);
+        if (p.breakRemainingMin() > 0 || p.continuousMin() > 0) {
+            // Termina el descanso (si hay) y deja al menos m minutos antes del próximo.
+            p.setBreakUntil(0);
+            long start = p.sessionStart();
+            long wanted = now - Math.max(0, p.continuousMin() - m) * 60_000L;
+            if (start == 0 || start < wanted) p.setSession(wanted, now);
+        }
+        if (p.dailyLimitMin() > 0) {
+            int limit = p.dailyLimitMin() + p.bonusTodayMin();
+            int used = (int) (Usage.sum(usage, p.allowed()) / 60000);
+            p.addBonusToday(Math.max(0, used - limit) + m);
+        }
+        if (pkg != null && Usage.appRemainingMin(p, pkg, usage) <= 0) {
+            int limit = p.appLimit(pkg) + p.appBonusTodayMin(pkg);
+            Long usedMs = usage.get(pkg);
+            int used = (int) ((usedMs == null ? 0 : usedMs) / 60000);
+            p.addAppBonusToday(pkg, Math.max(0, used - limit) + m);
+        }
+    }
+
     private void extraTimeDialog() {
         final Prefs p = new Prefs(this);
+        if (reason == Reason.PAUSED) {
+            p.setRemotePaused(false);
+            p.lockParent();
+            Toast.makeText(this, "Pausa quitada", Toast.LENGTH_SHORT).show();
+            goHome();
+            return;
+        }
         String[] opts = {"15 minutos", "30 minutos", "1 hora"};
         final int[] mins = {15, 30, 60};
         new AlertDialog.Builder(this)
                 .setTitle("¿Cuánto tiempo extra?")
                 .setItems(opts, (d, which) -> {
-                    int m = mins[which];
-                    Map<String, Long> usage = Usage.todayByPackage(this);
-                    if (reason == Reason.BEDTIME) {
-                        p.setBedtimeOverrideUntil(System.currentTimeMillis() + m * 60000L);
-                    }
-                    if (reason == Reason.BREAK) {
-                        // Termina el descanso y deja m minutos más antes del próximo.
-                        long now = System.currentTimeMillis();
-                        p.setBreakUntil(0);
-                        long start = now - Math.max(0, p.continuousMin() - m) * 60_000L;
-                        p.setSession(start, now);
-                    }
-                    if (Usage.remainingMin(this, p, usage) <= 0) {
-                        // Suma lo usado de más, para que queden m minutos reales.
-                        int limit = p.dailyLimitMin() + p.bonusTodayMin();
-                        int used = (int) (Usage.sum(usage, p.allowed()) / 60000);
-                        p.addBonusToday(Math.max(0, used - limit) + m);
-                    }
-                    if (pkg != null && Usage.appRemainingMin(p, pkg, usage) <= 0) {
-                        int limit = p.appLimit(pkg) + p.appBonusTodayMin(pkg);
-                        Long usedMs = usage.get(pkg);
-                        int used = (int) ((usedMs == null ? 0 : usedMs) / 60000);
-                        p.addAppBonusToday(pkg, Math.max(0, used - limit) + m);
-                    }
+                    grantExtra(this, mins[which], pkg);
                     p.lockParent();
                     Toast.makeText(this, "Listo: " + opts[which] + " más", Toast.LENGTH_SHORT).show();
                     goHome();

@@ -60,7 +60,8 @@ public class WordFilterService extends AccessibilityService {
 
         StringBuilder sb = new StringBuilder();
         for (CharSequence cs : e.getText()) if (cs != null) sb.append(cs).append(' ');
-        if (findBlocked(sb.toString(), p.words()) == null) return;
+        String word = findBlocked(sb.toString(), p.words());
+        if (word == null) return;
 
         AccessibilityNodeInfo src = e.getSource();
         if (src != null) {
@@ -73,6 +74,7 @@ public class WordFilterService extends AccessibilityService {
         long now = System.currentTimeMillis();
         if (now - lastHit < 1500) return;
         lastHit = now;
+        Remote.event(this, "word", word + " · " + Remote.label(this, pkg.toString()));
 
         boolean close = p.wordAction() == Prefs.WORD_CLEAR_AND_CLOSE;
         if (close) Ui.goHome(this);

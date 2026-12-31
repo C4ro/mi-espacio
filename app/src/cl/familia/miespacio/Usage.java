@@ -32,11 +32,15 @@ final class Usage {
 
     /** Milisegundos en pantalla hoy, por app. */
     static Map<String, Long> todayByPackage(Context c) {
+        return byPackage(c, startOfToday(), System.currentTimeMillis());
+    }
+
+    /** Milisegundos en pantalla entre dos momentos, por app. */
+    static Map<String, Long> byPackage(Context c, long from, long now) {
         Map<String, Long> out = new HashMap<>();
         if (!hasPermission(c)) return out;
         UsageStatsManager usm = (UsageStatsManager) c.getSystemService(Context.USAGE_STATS_SERVICE);
-        long now = System.currentTimeMillis();
-        UsageEvents events = usm.queryEvents(startOfToday(), now);
+        UsageEvents events = usm.queryEvents(from, now);
         UsageEvents.Event e = new UsageEvents.Event();
         String cur = null;
         long curStart = 0;

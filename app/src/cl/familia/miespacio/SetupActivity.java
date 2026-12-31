@@ -856,6 +856,8 @@ public class SetupActivity extends Activity {
                 else Toast.makeText(this, "Play Store no está instalada", Toast.LENGTH_SHORT).show();
             });
             c.addView(store, Ui.matchWrap(this, 10));
+            c.addView(Ui.sectionLabel(this, "Control desde el celular"));
+            c.addView(remoteCard(), Ui.matchWrap(this, 12));
             c.addView(Ui.sectionLabel(this, "Actualizaciones"));
             c.addView(updateCard(), Ui.matchWrap(this, 12));
             TextView note = Ui.text(this, "Mientras el modo papás está abierto (15 minutos) no se bloquea nada.",
@@ -877,6 +879,73 @@ public class SetupActivity extends Activity {
         });
         f.addView(go, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         root.addView(f);
+    }
+
+    private View remoteCard() {
+        LinearLayout card = Ui.card(this);
+        card.addView(Ui.text(this, "Cambia la configuración desde tu celular", 16, Ui.INK, true));
+        TextView d = Ui.text(this, "Mira el uso de hoy, da tiempo extra o pausa la tablet desde cualquier lugar con internet.",
+                14, Ui.MUTED, false);
+        d.setPadding(0, dp(4), 0, dp(8));
+        card.addView(d);
+
+        org.json.JSONArray ps = Remote.parents(this);
+        for (int i = 0; i < ps.length(); i++) {
+            final org.json.JSONObject o = ps.optJSONObject(i);
+            if (o == null) continue;
+            LinearLayout row = new LinearLayout(this);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setBackground(Ui.rounded(this, Ui.SOFT, 12));
+            row.setPadding(dp(12), dp(10), dp(12), dp(10));
+            LinearLayout texts = new LinearLayout(this);
+            texts.setOrientation(LinearLayout.VERTICAL);
+            texts.addView(Ui.text(this, "📲 " + o.optString("name", "Celular"), 15, Ui.INK, true));
+            texts.addView(Ui.text(this, seenText(o.optString("last_seen", "")), 13, Ui.MUTED, false));
+            row.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+            TextView rm = Ui.text(this, "Quitar", 14, Ui.RED_TEXT, true);
+            rm.setPadding(dp(10), dp(6), 0, dp(6));
+            rm.setOnClickListener(v -> new AlertDialog.Builder(this)
+                    .setTitle("¿Quitar " + o.optString("name", "este celular") + "?")
+                    .setMessage("Ese celular ya no podrá ver ni cambiar la configuración.")
+                    .setPositiveButton("Quitar", (dl, w) -> new Thread(() -> {
+                        String msg;
+                        try { Remote.removeParent(this, o.optString("id")); msg = "Celular quitado"; }
+                        catch (Exception e) { msg = "Sin conexión. Inténtalo de nuevo."; }
+                        final String m = msg;
+                        runOnUiThread(() -> { Toast.makeText(this, m, Toast.LENGTH_SHORT).show(); show(SUMMARY); });
+                    }).start())
+                    .setNegativeButton("Cancelar", null)
+                    .show());
+            row.addView(rm);
+            card.addView(row, Ui.matchWrap(this, 8));
+        }
+        if (Remote.registered(this) && Remote.lastSync(this) > 0) {
+            TextView last = Ui.text(this, "Última conexión con el servidor: "
+                    + android.text.format.DateFormat.format("dd/MM HH:mm", Remote.lastSync(this)), 12, Ui.MUTED, false);
+            last.setPadding(0, 0, 0, dp(4));
+            card.addView(last);
+        }
+        Button b = Ui.button(this, ps.length() == 0 ? "Vincular celular" : "Vincular otro celular", Ui.TEAL);
+        b.setOnClickListener(v -> startActivity(new Intent(this, PairActivity.class)));
+        card.addView(b, Ui.matchWrap(this, 0));
+        return card;
+    }
+
+    /** "Visto hace 3 min" a partir de una fecha ISO del servidor. */
+    private static String seenText(String iso) {
+        if (iso == null || iso.length() < 19 || iso.equals("null")) return "Todavía no se ha conectado";
+        try {
+            java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", java.util.Locale.ROOT);
+            f.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
+            long t = f.parse(iso.substring(0, 19)).getTime();
+            long min = (System.currentTimeMillis() - t) / 60000;
+            if (min < 1) return "Conectado hace un momento";
+            if (min < 60) return "Conectado hace " + min + " min";
+            if (min < 48 * 60) return "Conectado hace " + (min / 60) + " h";
+            return "Conectado hace " + (min / 1440) + " días";
+        } catch (Exception e) {
+            return "";
+        }
     }
 
     private View updateCard() {
