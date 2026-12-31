@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mi Espacio — control desde el iPhone (mockups v3)</title>
+<style>
+  :root{--teal:#2A9D8F;--teal-d:#1f7a6f;--orange:#F4A261;--ink:#264653;--muted:#5f6b70;--line:#e3e8ea;--soft:#eef2f3;--bgtop:#E0F4F1;--bgbot:#FFF3E0;--red:#E76F51;--ios:#f2f2f7}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"SF Pro Text",Roboto,"Noto Sans",Arial,sans-serif;background:#d9d9d9;display:flex;flex-wrap:wrap;gap:44px;padding:40px;align-items:flex-start}
+  .item{display:flex;flex-direction:column;gap:14px}
+  .cap{max-width:420px;font-size:15px;color:#333;line-height:1.4}
+  .cap b{display:block;font-size:17px;color:#111;margin-bottom:2px}
+
+  /* ---------- Tablet (Android) ---------- */
+  .device{width:600px;height:960px;background:#000;display:flex;flex-direction:column;overflow:hidden;font-family:Roboto,"Noto Sans",Arial,sans-serif}
+  .statusbar{height:24px;background:rgba(0,0,0,.18);color:#fff;font-size:14px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;flex:none}
+  .navbar{height:48px;background:#000;display:flex;align-items:center;justify-content:space-around;color:#fff;font-size:20px;flex:none}
+  .screen{flex:1;overflow:hidden;background:linear-gradient(var(--bgtop),var(--bgbot));display:flex;flex-direction:column}
+  .tbody{flex:1;padding:22px 28px;overflow:hidden}
+  .th1{font-size:28px;color:var(--ink);line-height:1.2}
+  .tsub{font-size:16px;color:var(--muted);margin-top:6px;line-height:1.45}
+  .tcard{background:#fff;border-radius:18px;padding:18px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-top:16px}
+  .row{display:flex;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:none}
+  .row .e{font-size:24px;width:36px;text-align:center;flex:none}
+  .row .x{flex:1}
+  .row .x b{display:block;color:var(--ink);font-size:16px}
+  .row .x span{color:var(--muted);font-size:14px}
+  .row .ed{color:var(--teal);font-weight:700;font-size:14px}
+  .lbl{font-size:13px;font-weight:700;letter-spacing:.6px;color:var(--teal);text-transform:uppercase;margin-top:22px}
+  .tbtn{border-radius:14px;font-size:17px;padding:14px;text-align:center;font-weight:500;margin-top:14px}
+  .tbtn.p{background:var(--teal);color:#fff}
+  .tbtn.s{background:#fff;color:var(--ink);border:1.5px solid #cfd8db}
+  .tbtn.o{background:var(--orange);color:#fff}
+  .new{background:var(--orange);color:#fff;font-size:11px;font-weight:700;padding:3px 7px;border-radius:6px;margin-left:6px;vertical-align:2px}
+  .linked{display:flex;align-items:center;gap:12px;background:var(--soft);border-radius:12px;padding:10px 12px;margin-top:12px}
+  .linked .x{flex:1;font-size:14px;color:var(--muted)}
+  .linked .x b{color:var(--ink);font-size:15px;display:block}
+  .linked .q{color:var(--red);font-size:14px;font-weight:700}
+  .qrwrap{display:flex;flex-direction:column;align-items:center;text-align:center}
+  .qr{width:300px;height:300px;background:#fff;border-radius:20px;padding:18px;box-shadow:0 6px 20px rgba(0,0,0,.12);margin:26px 0 18px}
+  .code{font-size:30px;font-weight:700;letter-spacing:4px;color:var(--ink)}
+  .exp{color:var(--muted);font-size:15px;margin-top:6px}
+  .steps3{text-align:left;width:100%;margin-top:24px}
+  .st{display:flex;gap:14px;align-items:center;background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:10px}
+  .num{width:32px;height:32px;border-radius:16px;background:var(--bgtop);color:var(--teal);font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+  .st span{color:var(--ink);font-size:16px}
+
+  /* ---------- iPhone ---------- */
+  .phone{width:414px;height:868px;background:#1b1b1d;border-radius:60px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .ps{width:390px;height:844px;border-radius:48px;overflow:hidden;background:var(--ios);position:relative;display:flex;flex-direction:column}
+  .island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:120px;height:34px;background:#000;border-radius:20px;z-index:5}
+  .ibar{height:54px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 30px 8px 36px;font-size:16px;font-weight:600;color:#000;flex:none}
+  .ibar .r{font-size:13px;letter-spacing:1px}
+  .home{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#000;z-index:5}
+  .pc{flex:1;overflow:hidden;padding:4px 18px 0}
+  .ph1{font-size:30px;font-weight:700;color:#111;letter-spacing:-.4px}
+  .psub{font-size:15px;color:#6b6b70;margin-top:4px;line-height:1.4}
+  .top{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--teal-d);background:#dff2ee;border-radius:20px;padding:5px 10px}
+  .pill.off{color:#8a4b12;background:#fdebd9}
+  .dot{width:8px;height:8px;border-radius:4px;background:var(--teal)}
+  .pill.off .dot{background:var(--orange)}
+  .icard{background:#fff;border-radius:16px;padding:16px;margin-top:14px}
+  .icard.np{padding:0 16px}
+  .kicker{font-size:13px;color:#6b6b70;font-weight:600;text-transform:uppercase;letter-spacing:.4px;margin:22px 4px 0}
+  .big{font-size:34px;font-weight:700;color:var(--ink);letter-spacing:-.5px}
+  .big small{font-size:17px;color:#6b6b70;font-weight:500}
+  .bar{height:10px;border-radius:5px;background:var(--soft);overflow:hidden;margin-top:10px}
+  .bar i{display:block;height:100%;background:var(--teal);border-radius:5px}
+  .bar.w i{background:var(--orange)}
+  .meta{display:flex;justify-content:space-between;font-size:13px;color:#6b6b70;margin-top:8px}
+  .now{display:flex;gap:12px;align-items:center}
+  .appic{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;flex:none}
+  .now .x{flex:1}
+  .now .x b{display:block;font-size:16px;color:#111}
+  .now .x span{font-size:14px;color:#6b6b70}
+  .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .act{background:#fff;border-radius:16px;padding:14px;font-size:15px;font-weight:600;color:var(--ink);display:flex;flex-direction:column;gap:6px}
+  .act .ic{font-size:22px}
+  .act span{font-size:13px;color:#6b6b70;font-weight:400}
+  .act.warn{background:#fff4ec;color:#8a3c1e}
+  .tabbar{height:84px;background:rgba(249,249,251,.96);border-top:1px solid #dcdce0;display:flex;justify-content:space-around;padding-top:8px;flex:none}
+  .tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:#8e8e93;width:70px}
+  .tab .ic{font-size:22px;filter:grayscale(1);opacity:.6}
+  .tab.on{color:var(--teal)}
+  .tab.on .ic{filter:none;opacity:1}
+  .ir{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #ececf0}
+  .ir:last-child{border-bottom:none}
+  .ir .x{flex:1;font-size:16px;color:#111}
+  .ir .x span{display:block;font-size:13px;color:#6b6b70;margin-top:2px}
+  .ir .v{font-size:16px;color:#6b6b70}
+  .ir .v.t{color:var(--teal);font-weight:600}
+  .stepper{display:flex;align-items:center;gap:0;border-radius:9px;background:var(--soft);overflow:hidden}
+  .stepper i{font-style:normal;width:36px;height:32px;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--ink)}
+  .stepper b{min-width:70px;text-align:center;font-size:15px;color:var(--ink)}
+  .sw{width:51px;height:31px;border-radius:16px;background:#34c759;position:relative;flex:none}
+  .sw::after{content:"";position:absolute;width:27px;height:27px;border-radius:14px;background:#fff;top:2px;right:2px;box-shadow:0 2px 4px rgba(0,0,0,.2)}
+  .sw.off{background:#e3e3e8}
+  .sw.off::after{right:auto;left:2px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{font-size:14px;padding:7px 11px;border-radius:9px;background:var(--soft);color:#6b6b70;font-weight:600}
+  .chip.on{background:var(--teal);color:#fff}
+  .chip.ink{background:var(--ink);color:#fff}
+  .wchip{display:inline-flex;align-items:center;gap:6px;font-size:15px;padding:8px 12px;border-radius:20px;background:#fdebe5;color:#9b3b22;font-weight:600;margin:0 6px 8px 0}
+  .wchip.sug{background:#fff;border:1.5px dashed #cfd8db;color:#6b6b70}
+  .save{position:absolute;left:18px;right:18px;bottom:96px;background:var(--teal);color:#fff;font-size:17px;font-weight:600;border-radius:14px;padding:15px;text-align:center;box-shadow:0 6px 16px rgba(42,157,143,.35)}
+  .savenote{position:absolute;left:0;right:0;bottom:150px;text-align:center;font-size:12px;color:#6b6b70}
+  .savebar{flex:none;padding:10px 18px 8px;background:var(--ios);border-top:1px solid #e3e3e8}
+  .save2{background:var(--teal);color:#fff;font-size:17px;font-weight:600;border-radius:14px;padding:13px;text-align:center}
+  .savenote2{text-align:center;font-size:12px;color:#6b6b70;margin-top:6px}
+  #i4 .ir{padding:8px 0}
+  #i4 .kicker{margin-top:14px}
+  .safari{padding-bottom:20px}
+  .toast{position:absolute;top:58px;left:16px;right:16px;background:#1f2b2f;color:#fff;border-radius:14px;padding:12px 14px;font-size:14px;display:flex;gap:10px;align-items:center;z-index:4;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+  .toast b{display:block;font-size:15px}
+  .search{background:#e4e4ea;border-radius:10px;padding:9px 12px;color:#8e8e93;font-size:16px;margin-top:12px}
+  .seg{display:flex;background:#e4e4ea;border-radius:9px;padding:2px;margin-top:12px}
+  .seg div{flex:1;text-align:center;font-size:13px;font-weight:600;padding:6px;color:#111;border-radius:7px}
+  .seg .on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .safari{height:86px;background:rgba(249,249,251,.96);border-top:1px solid #dcdce0;flex:none;padding:8px 14px}
+  .url{background:#e4e4ea;border-radius:12px;padding:10px;text-align:center;font-size:15px;color:#111}
+  .url span{color:#8e8e93}
+  .sicons{display:flex;justify-content:space-around;color:#007aff;font-size:20px;margin-top:6px}
+  .logo{width:84px;height:84px;border-radius:22px;background:var(--teal);display:flex;align-items:center;justify-content:center;margin:26px auto 16px;box-shadow:0 8px 20px rgba(42,157,143,.35)}
+  .field{background:#fff;border-radius:12px;padding:13px 14px;font-size:16px;color:#111;margin-top:8px;border:1.5px solid var(--teal)}
+  .flabel{font-size:13px;color:#6b6b70;margin:18px 4px 0}
+  .ok{display:flex;gap:10px;align-items:center;background:#dff2ee;border-radius:12px;padding:12px;margin-top:18px;color:#1f5a52;font-size:14px;line-height:1.35}
+  .ok b{color:#174a43}
+  .hint{background:#fff;border-radius:14px;padding:14px;margin-top:14px;font-size:14px;color:#333;line-height:1.5}
+  .hint .k{display:inline-block;background:var(--soft);border-radius:6px;padding:0 6px;font-weight:600}
+  .ibtn{background:var(--teal);color:#fff;font-size:17px;font-weight:600;border-radius:14px;padding:15px;text-align:center;margin-top:18px}
+  .pend{display:flex;gap:10px;align-items:flex-start;background:#fff4ec;border:1px solid #f7c9a6;border-radius:14px;padding:12px;margin-top:14px;font-size:14px;color:#6b4423;line-height:1.4}
+  .pend b{color:#4a2e14}
+</style>
+</head>
+<body>
+
+<!-- ================= T1: tablet, modo papás ================= -->
+<div class="item">
+<div class="device" id="t1">
+  <div class="statusbar"><span>9:41</span><span>▾ ▮</span></div>
+  <div class="screen">
+    <div class="tbody">
+      <div class="th1">Modo papás</div>
+      <div class="tsub">Quedan 14 minutos sin bloqueos.</div>
+      <div class="tcard" style="padding:4px 18px">
+        <div class="row"><div class="e">📱</div><div class="x"><b>6 apps permitidas</b><span>YouTube Kids, Toca Boca, Duolingo ABC…</span></div><div class="ed">Editar</div></div>
+        <div class="row"><div class="e">⏱</div><div class="x"><b>2 h de lunes a viernes · 3 h fin de semana</b><span>Usado hoy: 1 h 10 min</span></div><div class="ed">Editar</div></div>
+        <div class="row"><div class="e">⏸</div><div class="x"><b>Máximo 1 h seguida</b><span>Luego 15 min de descanso</span></div><div class="ed">Editar</div></div>
+      </div>
+      <div class="lbl">Control desde el celular <span class="new">NUEVO</span></div>
+      <div class="tcard">
+        <div style="font-size:17px;color:var(--ink);font-weight:700">Cambia la configuración desde tu celular</div>
+        <div style="font-size:14px;color:var(--muted);margin-top:4px;line-height:1.4">Mira el uso de hoy, da tiempo extra o bloquea la tablet desde cualquier lugar con internet.</div>
+        <div class="linked"><div style="font-size:22px">📲</div><div class="x"><b>iPhone de papá/mamá</b>Vinculado el 2 de enero · visto hace 3 min</div><div class="q">Quitar</div></div>
+        <div class="tbtn p">Vincular otro celular</div>
+      </div>
+      <div class="lbl">Actualizaciones</div>
+      <div class="tcard"><div style="font-size:16px;color:var(--ink);font-weight:700">Versión instalada: 2.2.0</div><div style="font-size:14px;color:var(--muted);margin-top:4px">Última revisión: hoy 08:12</div></div>
+    </div>
+  </div>
+  <div class="navbar"><span>◀</span><span>●</span><span>■</span></div>
+</div>
+<div class="cap"><b>Tablet · Modo papás</b>Sección nueva "Control desde el celular": muestra los celulares vinculados, cuándo se conectaron por última vez y permite quitarlos.</div>
+</div>
+
+<!-- ================= T2: tablet, código QR ================= -->
+<div class="item">
+<div class="device" id="t2">
+  <div class="statusbar"><span>9:42</span><span>▾ ▮</span></div>
+  <div class="screen">
+    <div class="tbody qrwrap">
+      <div class="th1" style="margin-top:20px">Vincula tu celular</div>
+      <div class="tsub">Escanea este código con la cámara del iPhone.</div>
+      <div class="qr"><svg id="qrsvg" viewBox="0 0 29 29" width="264" height="264" shape-rendering="crispEdges"></svg></div>
+      <div style="color:var(--muted);font-size:14px">o escribe el código en la página</div>
+      <div class="code">K7Q · 4M2 · P9X</div>
+      <div class="exp">Vence en 9:48 · sirve una sola vez</div>
+      <div class="steps3">
+        <div class="st"><div class="num">1</div><span>Abre la <b>Cámara</b> del iPhone y apunta al código</span></div>
+        <div class="st"><div class="num">2</div><span>Toca el aviso amarillo que aparece arriba</span></div>
+        <div class="st"><div class="num">3</div><span>En la página, toca <b>Vincular</b></span></div>
+      </div>
+      <div class="tbtn s" style="width:100%">Cancelar</div>
+    </div>
+  </div>
+  <div class="navbar"><span>◀</span><span>●</span><span>■</span></div>
+</div>
+<div class="cap"><b>Tablet · Código de vinculación</b>Se abre con "Vincular otro celular" (requiere PIN). El código cambia cada vez, vence en 10 minutos y solo funciona una vez.</div>
+</div>
+
+<!-- ================= I1: iPhone, vincular (Safari) ================= -->
+<div class="item">
+<div class="phone" id="i1"><div class="ps">
+  <div class="island"></div>
+  <div class="ibar"><span>9:42</span><span class="r">▂▄▆ ◉ ▭</span></div>
+  <div class="pc">
+    <div class="logo"><svg width="48" height="48" viewBox="0 0 24 24"><path d="M12 3 3 10.5V21h6.5v-6h5v6H21V10.5z" fill="#fff"/><path d="m12 9.2.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z" fill="#F4A261"/></svg></div>
+    <div class="ph1" style="text-align:center">Mi Espacio · Papás</div>
+    <div class="psub" style="text-align:center">Vas a vincular este celular con la tablet.</div>
+    <div class="ok"><div style="font-size:20px">✅</div><div><b>Tablet encontrada</b><br>SoyMomo Pro V1 · código K7Q-4M2-P9X</div></div>
+    <div class="flabel">NOMBRE DE ESTE CELULAR</div>
+    <div class="field">iPhone de papá/mamá</div>
+    <div class="flabel">NOMBRE DE LA TABLET</div>
+    <div class="field" style="border-color:#e3e3e8">Tablet SoyMomo</div>
+    <div class="ibtn">Vincular</div>
+    <div class="hint">💡 <b>Para tenerla como app:</b> toca <span class="k">⬆ Compartir</span> abajo y luego <span class="k">Agregar a inicio</span>.</div>
+  </div>
+  <div class="safari"><div class="url"><span>🔒</span> c4ro.github.io</div><div class="sicons"><span>‹</span><span>›</span><span>⬆</span><span>📖</span><span>⧉</span></div></div>
+  <div class="home"></div>
+</div></div>
+<div class="cap"><b>iPhone · Vincular</b>Se abre al escanear el QR. Es una página web: se puede agregar a la pantalla de inicio y queda como una app, sin App Store.</div>
+</div>
+
+<!-- ================= I2: iPhone, inicio ================= -->
+<div class="item">
+<div class="phone" id="i2"><div class="ps">
+  <div class="island"></div>
+  <div class="ibar"><span>16:05</span><span class="r">▂▄▆ ◉ ▭</span></div>
+  <div class="pc">
+    <div class="top"><div class="ph1">Tablet SoyMomo</div></div>
+    <div style="margin-top:6px"><span class="pill"><span class="dot"></span>En línea · hace 20 s</span></div>
+    <div class="icard">
+      <div style="font-size:14px;color:#6b6b70">Tiempo usado hoy</div>
+      <div class="big">1 h 10 min <small>de 2 h</small></div>
+      <div class="bar"><i style="width:58%"></i></div>
+      <div class="meta"><span>Quedan 50 min</span><span>Se reinicia a medianoche</span></div>
+    </div>
+    <div class="icard">
+      <div class="now">
+        <div class="appic" style="background:#e53935">YK</div>
+        <div class="x"><b>Usando ahora: YouTube Kids</b><span>45 min seguidos · descanso en 15 min</span></div>
+      </div>
+      <div class="bar w" style="margin-top:12px"><i style="width:75%"></i></div>
+    </div>
+    <div class="kicker">Acciones rápidas</div>
+    <div class="acts">
+      <div class="act"><div class="ic">➕</div>15 min extra<span>Solo por hoy</span></div>
+      <div class="act"><div class="ic">➕</div>30 min extra<span>Solo por hoy</span></div>
+      <div class="act warn"><div class="ic">⏸</div>Pausar ahora<span>Bloquea hasta que la liberes</span></div>
+      <div class="act"><div class="ic">🌙</div>Dormir 21:00<span>Domingo a jueves</span></div>
+    </div>
+  </div>
+  <div class="tabbar">
+    <div class="tab on"><div class="ic">🏠</div>Inicio</div>
+    <div class="tab"><div class="ic">📊</div>Uso</div>
+    <div class="tab"><div class="ic">⏱</div>Tiempo</div>
+    <div class="tab"><div class="ic">📱</div>Apps</div>
+  </div>
+  <div class="home"></div>
+</div></div>
+<div class="cap"><b>iPhone · Inicio</b>Estado en vivo: si la tablet está conectada, el tiempo usado, la app abierta y cuánto falta para el descanso. Acciones de un toque.</div>
+</div>
+
+<!-- ================= I3: iPhone, uso por app ================= -->
+<div class="item">
+<div class="phone" id="i3"><div class="ps">
+  <div class="island"></div>
+  <div class="ibar"><span>16:06</span><span class="r">▂▄▆ ◉ ▭</span></div>
+  <div class="pc">
+    <div class="ph1">Uso</div>
+    <div class="seg"><div class="on">Hoy</div><div>Ayer</div><div>7 días</div></div>
+    <div class="icard np">
+      <div class="ir" style="display:block"><div style="display:flex;gap:12px;align-items:center"><div class="appic" style="background:#e53935;width:36px;height:36px;font-size:13px">YK</div><div class="x">YouTube Kids<span>Límite 1 h · quedan 20 min</span></div><div class="v t">40 min</div></div><div class="bar w" style="margin-left:48px"><i style="width:67%"></i></div></div>
+      <div class="ir" style="display:block"><div style="display:flex;gap:12px;align-items:center"><div class="appic" style="background:#7e57c2;width:36px;height:36px;font-size:13px">TB</div><div class="x">Toca Boca World<span>Sin límite propio</span></div><div class="v t">18 min</div></div><div class="bar" style="margin-left:48px"><i style="width:30%"></i></div></div>
+      <div class="ir" style="display:block"><div style="display:flex;gap:12px;align-items:center"><div class="appic" style="background:#58cc02;width:36px;height:36px;font-size:13px">DA</div><div class="x">Duolingo ABC<span>Sin límite propio</span></div><div class="v t">8 min</div></div><div class="bar" style="margin-left:48px"><i style="width:13%"></i></div></div>
+      <div class="ir" style="display:block"><div style="display:flex;gap:12px;align-items:center"><div class="appic" style="background:#1e88e5;width:36px;height:36px;font-size:13px">LG</div><div class="x">Lego Duplo World<span>Límite 30 min</span></div><div class="v t">4 min</div></div><div class="bar" style="margin-left:48px"><i style="width:7%"></i></div></div>
+    </div>
+    <div class="kicker">Avisos de hoy</div>
+    <div class="icard np">
+      <div class="ir"><div style="font-size:20px">🚫</div><div class="x">Búsqueda bloqueada<span>"roblox" en YouTube Kids · 15:12</span></div></div>
+      <div class="ir"><div style="font-size:20px">🧘</div><div class="x">Descanso de 15 min<span>14:20 a 14:35</span></div></div>
+      <div class="ir"><div style="font-size:20px">↩️</div><div class="x">Intentó abrir una app no permitida<span>Chrome · 13:58</span></div></div>
+    </div>
+  </div>
+  <div class="tabbar">
+    <div class="tab"><div class="ic">🏠</div>Inicio</div>
+    <div class="tab on"><div class="ic">📊</div>Uso</div>
+    <div class="tab"><div class="ic">⏱</div>Tiempo</div>
+    <div class="tab"><div class="ic">📱</div>Apps</div>
+  </div>
+  <div class="home"></div>
+</div></div>
+<div class="cap"><b>iPhone · Uso</b>Minutos por app con su límite, y un registro de lo que pasó: palabras bloqueadas (solo la palabra de la lista, nunca el texto completo), descansos y apps no permitidas.</div>
+</div>
+
+<!-- ================= I4: iPhone, tiempo ================= -->
+<div class="item">
+<div class="phone" id="i4"><div class="ps">
+  <div class="island"></div>
+  <div class="ibar"><span>16:07</span><span class="r">▂▄▆ ◉ ▭</span></div>
+  <div class="pc">
+    <div class="ph1">Tiempo</div>
+    <div class="kicker" style="margin-top:14px">Límite diario</div>
+    <div class="icard np">
+      <div class="ir"><div class="x">Lunes a viernes</div><div class="stepper"><i>−</i><b>2 h</b><i>+</i></div></div>
+      <div class="ir"><div class="x">Sábado y domingo</div><div class="stepper"><i>−</i><b>3 h</b><i>+</i></div></div>
+    </div>
+    <div class="kicker">Uso seguido</div>
+    <div class="icard np">
+      <div class="ir"><div class="x">Máximo seguido</div><div class="stepper"><i>−</i><b style="color:var(--orange)">45 min</b><i>+</i></div></div>
+      <div class="ir" style="display:block"><div class="x" style="margin-bottom:8px">Descanso</div><div class="chips"><div class="chip">5</div><div class="chip">10</div><div class="chip on">15 min</div><div class="chip">20</div><div class="chip">30</div></div></div>
+    </div>
+    <div class="kicker">Hora de dormir</div>
+    <div class="icard np">
+      <div class="ir"><div class="x">Activada</div><div class="sw"></div></div>
+      <div class="ir"><div class="x">Desde</div><div class="v">21:00</div></div>
+      <div class="ir"><div class="x">Hasta</div><div class="v">07:00</div></div>
+      <div class="ir"><div class="chips" style="width:100%;justify-content:space-between"><div class="chip ink">L</div><div class="chip ink">M</div><div class="chip ink">M</div><div class="chip ink">J</div><div class="chip">V</div><div class="chip">S</div><div class="chip ink">D</div></div></div>
+    </div>
+  </div>
+  <div class="savebar"><div class="save2">Guardar en la tablet</div><div class="savenote2">1 cambio sin guardar · se aplica en menos de 1 minuto</div></div>
+  <div class="tabbar">
+    <div class="tab"><div class="ic">🏠</div>Inicio</div>
+    <div class="tab"><div class="ic">📊</div>Uso</div>
+    <div class="tab on"><div class="ic">⏱</div>Tiempo</div>
+    <div class="tab"><div class="ic">📱</div>Apps</div>
+  </div>
+  <div class="home"></div>
+</div></div>
+<div class="cap"><b>iPhone · Tiempo</b>Los mismos ajustes del asistente de la tablet. Los cambios se juntan y se envían con "Guardar en la tablet".</div>
+</div>
+
+<!-- ================= I5: iPhone, apps y palabras ================= -->
+<div class="item">
+<div class="phone" id="i5"><div class="ps">
+  <div class="island"></div>
+  <div class="ibar"><span>16:08</span><span class="r">▂▄▆ ◉ ▭</span></div>
+  <div class="pc">
+    <div class="ph1">Apps</div>
+    <div class="search">🔍 Buscar app</div>
+    <div class="icard np">
+      <div class="ir"><div class="appic" style="background:#e53935;width:36px;height:36px;font-size:13px">YK</div><div class="x">YouTube Kids<span>⏱ 1 h por día</span></div><div class="sw"></div></div>
+      <div class="ir"><div class="appic" style="background:#7e57c2;width:36px;height:36px;font-size:13px">TB</div><div class="x">Toca Boca World<span>Sin límite propio</span></div><div class="sw"></div></div>
+      <div class="ir"><div class="appic" style="background:#ff7043;width:36px;height:36px;font-size:13px">YT</div><div class="x">YouTube<span>Bloqueada</span></div><div class="sw off"></div></div>
+      <div class="ir"><div class="appic" style="background:#4285f4;width:36px;height:36px;font-size:13px">CH</div><div class="x">Chrome<span>Bloqueada</span></div><div class="sw off"></div></div>
+    </div>
+    <div class="kicker">Palabras bloqueadas</div>
+    <div class="icard">
+      <div><span class="wchip">roblox ✕</span><span class="wchip">mr beast ✕</span><span class="wchip">free fire ✕</span><span class="wchip">skibidi ✕</span></div>
+      <div style="display:flex;gap:8px;margin-top:4px"><div class="search" style="flex:1;margin-top:0">Agregar palabra…</div><div style="background:var(--teal);color:#fff;border-radius:10px;padding:9px 14px;font-weight:600">Agregar</div></div>
+      <div style="font-size:13px;color:#6b6b70;margin-top:12px">Sugerencias</div>
+      <div style="margin-top:6px"><span class="wchip sug">+ fortnite</span><span class="wchip sug">+ tiktok</span><span class="wchip sug">+ minecraft</span></div>
+    </div>
+  </div>
+  <div class="tabbar">
+    <div class="tab"><div class="ic">🏠</div>Inicio</div>
+    <div class="tab"><div class="ic">📊</div>Uso</div>
+    <div class="tab"><div class="ic">⏱</div>Tiempo</div>
+    <div class="tab on"><div class="ic">📱</div>Apps</div>
+  </div>
+  <div class="home"></div>
+</div></div>
+<div class="cap"><b>iPhone · Apps y palabras</b>Permitir o bloquear cada app instalada en la tablet (y tocarla para ponerle límite propio). Abajo, las palabras bloqueadas.</div>
+</div>
+
+<!-- ================= I6: iPhone, confirmaciones / sin conexión ================= -->
+<div class="item">
+<div class="phone" id="i6"><div class="ps">
+  <div class="island"></div>
+  <div class="toast"><div style="font-size:20px">✅</div><div><b>Aplicado en la tablet</b>+30 min extra · hace 4 s</div></div>
+  <div class="ibar"><span>19:40</span><span class="r">▂▄▆ ◉ ▭</span></div>
+  <div class="pc" style="padding-top:60px">
+    <div class="ph1">Tablet SoyMomo</div>
+    <div style="margin-top:6px"><span class="pill off"><span class="dot"></span>Sin conexión · vista hace 25 min</span></div>
+    <div class="pend"><div style="font-size:18px">⏳</div><div><b>1 cambio esperando a la tablet</b><br>"Hora de dormir desde 20:30" se aplicará apenas la tablet vuelva a tener internet.</div></div>
+    <div class="icard">
+      <div style="font-size:14px;color:#6b6b70">Tiempo usado hoy (último dato)</div>
+      <div class="big">1 h 52 min <small>de 2 h 30</small></div>
+      <div class="bar"><i style="width:75%"></i></div>
+      <div class="meta"><span>Incluye 30 min extra</span><span>19:15</span></div>
+    </div>
+    <div class="hint">🔐 Aunque no tenga internet, la tablet sigue aplicando los límites guardados. Solo los cambios nuevos esperan a la conexión.</div>
+  </div>
+  <div class="tabbar">
+    <div class="tab on"><div class="ic">🏠</div>Inicio</div>
+    <div class="tab"><div class="ic">📊</div>Uso</div>
+    <div class="tab"><div class="ic">⏱</div>Tiempo</div>
+    <div class="tab"><div class="ic">📱</div>Apps</div>
+  </div>
+  <div class="home"></div>
+</div></div>
+<div class="cap"><b>iPhone · Confirmación y sin conexión</b>Cada cambio confirma cuando la tablet lo aplicó. Si la tablet está sin internet, queda en espera y se aplica al reconectarse.</div>
+</div>
+
+<script>
+// Código QR de muestra (decorativo)
+(function(){
+  const n=29, svg=document.getElementById('qrsvg'); let s=7, r='';
+  const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647};
+  const finder=(x,y)=>(x>=0&&y>=0&&x<7&&y<7);
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+    let on;
+    const f=[[0,0],[n-7,0],[0,n-7]].find(([fx,fy])=>finder(x-fx,y-fy));
+    if(f){const dx=x-f[0],dy=y-f[1];on=(dx==0||dy==0||dx==6||dy==6)||(dx>=2&&dx<=4&&dy>=2&&dy<=4);}
+    else if((x<8&&y<8)||(x>=n-8&&y<8)||(x<8&&y>=n-8)) on=false;
+    else on=rnd()>0.52;
+    if(on) r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="#264653"/>`;
+  }
+  svg.innerHTML=r;
+})();
+</script>
+</body>
+</html>
