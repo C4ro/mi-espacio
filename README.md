@@ -26,6 +26,16 @@ Descarga siempre la última versión desde [Releases](https://github.com/C4ro/mi
 https://github.com/C4ro/mi-espacio/releases/latest/download/MiEspacio.apk
 ```
 
+## Control remoto desde el celular
+
+Página para papás: **https://c4ro.github.io/mi-espacio/** (se puede agregar a la pantalla de inicio del iPhone).
+
+1. En la tablet: candado 🔒 → PIN → **Vincular celular**. Aparece un código QR que vence en 10 minutos y sirve una sola vez.
+2. En el iPhone: escanear el QR con la Cámara, tocar **Vincular** y luego Compartir → **Agregar a inicio**.
+3. Desde el celular se ve el uso de hoy, el de los últimos 7 días y los avisos (búsquedas bloqueadas, descansos, apps no permitidas). También se puede dar tiempo extra, pausar la tablet y cambiar límites, hora de dormir, apps y palabras.
+
+Cómo funciona: la tablet se sincroniza con un servidor Supabase cada 30 segundos con la pantalla encendida y cada 5 minutos con la pantalla apagada. El servidor guarda todo en el esquema `mi_espacio`, que la API no expone, y solo responde a las funciones `me_*` ([`servidor/001_control_remoto.sql`](servidor/001_control_remoto.sql)). Esas funciones exigen el secreto de la tablet o el token del celular, y ambos se guardan como hash. Sin internet, la tablet sigue aplicando la configuración guardada. Los celulares vinculados se pueden quitar desde el modo papás.
+
 ## Actualizaciones automáticas
 
 1. Cada cambio en `app/` que llega a `main` activa el flujo [`publicar.yml`](.github/workflows/publicar.yml): compila, firma con el secreto `FIRMA_JKS_BASE64` y publica un release `v<número>` con `MiEspacio.apk`.
@@ -68,11 +78,15 @@ app/
     WordFilterService.java  filtro de palabras (servicio de accesibilidad)
     BlockedWordActivity.java aviso de palabra bloqueada
     TimeUpActivity.java     aviso de tiempo terminado y tiempo extra
+    Remote.java             sincronización con el servidor del control remoto
+    PairActivity.java       código QR para vincular el celular
     Updater.java            busca, descarga e instala versiones nuevas desde GitHub
     UpdateReceiver.java     resultado del instalador de Android
     Prefs.java, Usage.java  configuración guardada y cálculo del tiempo de uso
     Ui.java, FlowLayout.java componentes de interfaz
 mockups/                    diseños de las pantallas (HTML y PNG)
+docs/                       página para papás (GitHub Pages)
+servidor/                   esquema y funciones del servidor (Supabase)
 scripts/                    instaladores para Mac y Windows
 ```
 
