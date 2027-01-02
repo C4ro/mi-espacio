@@ -137,6 +137,17 @@
   <div id="h-warn"></div>
   <div class="card" id="h-time"></div>
   <div class="card" id="h-now"></div>
+  <div class="kicker">Volumen</div>
+  <div class="card" id="h-vol">
+    <div style="display:flex;align-items:center;gap:12px">
+      <span style="font-size:20px">🔈</span>
+      <input type="range" id="vol" min="0" max="100" step="5" style="flex:1;accent-color:var(--teal)">
+      <span style="font-size:20px">🔊</span>
+      <b id="vol-v" style="min-width:46px;text-align:right;color:var(--ink)"></b>
+    </div>
+    <div class="meta" style="margin-top:12px"><span>Volumen máximo permitido</span><span id="vol-max-t"></span></div>
+    <div class="chips" id="vol-max" style="margin-top:8px"></div>
+  </div>
   <div class="kicker">Acciones rápidas</div>
   <div class="acts">
     <button class="act" data-extra="15"><span class="e">➕</span>15 min extra<span>Solo por hoy</span></button>
@@ -331,10 +342,11 @@ async function refresh() {
   }
 }
 
-function describeKind(k) { return {extra: "Tiempo extra", pause: "Tablet en pausa", resume: "Pausa quitada", config: "Configuración"}[k] || k; }
+function describeKind(k) { return {volume: "Volumen", extra: "Tiempo extra", pause: "Tablet en pausa", resume: "Pausa quitada", config: "Configuración"}[k] || k; }
 function describeCmd(c) {
   if (c.kind === "extra") return `+${c.payload.min} min extra`;
   if (c.kind === "pause") return "Pausar la tablet";
+  if (c.kind === "volume") return `Volumen ${c.payload.pct}%`;
   if (c.kind === "resume") return "Quitar la pausa";
   const k = Object.keys(c.payload || {});
   if (k.includes("allowed") || k.includes("appLimits")) return "Cambios en apps";
@@ -350,8 +362,10 @@ function eff() {
   for (const c of state.pending || []) {
     if (c.kind === "pause") st.paused = true;
     if (c.kind === "resume") st.paused = false;
+    if (c.kind === "volume") st.volume_pct = c.payload.pct;
     if (c.kind !== "config") continue;
     const p = c.payload || {};
+    if ("maxVolume" in p && st.volume_pct > p.maxVolume) st.volume_pct = p.maxVolume;
     Object.assign(st.config, Object.fromEntries(Object.entries(p).filter(([k]) => k !== "allowed" && k !== "appLimits")));
     if (p.allowed) for (const a of st.apps) a.allowed = p.allowed.includes(a.pkg);
     if (p.appLimits) for (const a of st.apps) a.limit = p.appLimits[a.pkg] || 0;
@@ -437,6 +451,7 @@ function render() {
   $("#h-me").textContent = state.me.name;
   $("#h-ver").textContent = "Tablet con Mi Espacio " + (st.version || "");
 
+  renderVolume(st);
   renderUsage(st);
   if (!draft) renderTime(cfg);
   renderApps(st);
@@ -624,6 +639,30 @@ function choose(title, sub, values, label, current, cb) {
   $("#dlg-x").onclick = () => d.close();
   d.showModal();
 }
+
+// ---------- Volumen ----------
+const MAXES = [40, 60, 80, 100];
+let volDragging = false;
+function renderVolume(st) {
+  const max = st.config.maxVolume ?? 100;
+  const v = Math.min(st.volume_pct ?? 0, max);
+  if (!volDragging) { $("#vol").value = v; $("#vol-v").textContent = v + "%"; }
+  $("#vol").max = 100;
+  $("#vol-max-t").textContent = max >= 100 ? "Sin límite" : max + "%";
+  $("#vol-max").innerHTML = MAXES.map(m => `<button class="chip ${m === max ? "on" : ""}" data-m="${m}">${m >= 100 ? "Sin límite" : m + "%"}</button>`).join("");
+}
+$("#vol").oninput = e => {
+  volDragging = true;
+  const max = eff().config.maxVolume ?? 100;
+  if (+e.target.value > max) e.target.value = max;
+  $("#vol-v").textContent = e.target.value + "%";
+};
+$("#vol").onchange = e => { volDragging = false; send("volume", {pct: +e.target.value}); };
+$("#vol-max").onclick = e => {
+  const b = e.target.closest("[data-m]"); if (!b) return;
+  const m = +b.dataset.m;
+  send("config", {maxVolume: m});
+};
 
 // ---------- Acciones rápidas ----------
 $$("[data-extra]").forEach(b => b.onclick = () => send("extra", {min: +b.dataset.extra}));

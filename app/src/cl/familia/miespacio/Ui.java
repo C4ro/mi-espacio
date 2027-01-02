@@ -212,6 +212,37 @@ final class Ui {
         }
     }
 
+    /** Volumen de música/videos en porcentaje (0-100). */
+    static int volumePct(Context c) {
+        android.media.AudioManager am = (android.media.AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+        if (am == null) return 0;
+        int max = am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC);
+        return max <= 0 ? 0 : Math.round(am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) * 100f / max);
+    }
+
+    /** Fija el volumen de música/videos en porcentaje (0-100). */
+    static void setVolumePct(Context c, int pct) {
+        android.media.AudioManager am = (android.media.AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+        if (am == null) return;
+        int max = am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC);
+        int idx = Math.round(Math.max(0, Math.min(100, pct)) * max / 100f);
+        try { am.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, idx, 0); }
+        catch (SecurityException ignored) { } // "No molestar" puede impedirlo
+    }
+
+    /** Si el volumen supera el máximo permitido, lo baja al máximo. */
+    static void enforceMaxVolume(Context c, int maxPct) {
+        if (maxPct >= 100) return;
+        android.media.AudioManager am = (android.media.AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+        if (am == null) return;
+        int max = am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC);
+        int cap = (int) Math.floor(maxPct * max / 100f);
+        if (am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) > cap) {
+            try { am.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, cap, 0); }
+            catch (SecurityException ignored) { }
+        }
+    }
+
     static void goHome(Context c) {
         Intent i = new Intent(c, MainActivity.class);
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);

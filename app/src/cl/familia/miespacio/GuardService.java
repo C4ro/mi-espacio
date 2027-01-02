@@ -128,6 +128,7 @@ public class GuardService extends Service {
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
         if (!pm.isInteractive()) return;                         // pantalla apagada
         if (!prefs.setupDone() || prefs.parentUnlocked()) return; // configurando o adulto usando la tablet
+        Ui.enforceMaxVolume(this, prefs.maxVolumePct());
         if (!Usage.hasPermission(this)) return;                  // falta el permiso de uso
 
         long now = System.currentTimeMillis();

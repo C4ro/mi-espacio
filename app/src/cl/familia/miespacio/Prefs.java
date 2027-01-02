@@ -105,6 +105,10 @@ final class Prefs {
         return (int) ((left + 59_999) / 60_000);
     }
 
+    // ---- Volumen máximo (porcentaje; 100 = sin límite) ----
+    int maxVolumePct() { return sp.getInt("maxVolume", 100); }
+    void setMaxVolumePct(int pct) { sp.edit().putInt("maxVolume", Math.max(0, Math.min(100, pct))).apply(); }
+
     // ---- Pausa puesta desde el celular de los papás ----
     boolean remotePaused() { return sp.getBoolean("remotePaused", false); }
     void setRemotePaused(boolean on) { sp.edit().putBoolean("remotePaused", on).apply(); }

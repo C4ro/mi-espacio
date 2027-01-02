@@ -280,6 +280,10 @@ final class Remote {
             case "pause":
                 prefs.setRemotePaused(true);
                 break;
+            case "volume":
+                int pct = Math.max(0, Math.min(100, p.optInt("pct", 50)));
+                Ui.setVolumePct(c, Math.min(pct, prefs.maxVolumePct()));
+                break;
             case "resume":
                 prefs.setRemotePaused(false);
                 break;
@@ -300,6 +304,7 @@ final class Remote {
         if (j.has("bedEnd")) p.setBedEnd(clamp(j.getInt("bedEnd"), 0, 24 * 60 - 1));
         if (j.has("bedDays")) p.setBedDays(j.getInt("bedDays") & 0xFE);
         if (j.has("wordAction")) p.setWordAction(j.getInt("wordAction") == 1 ? 1 : 0);
+        if (j.has("maxVolume")) p.setMaxVolumePct(j.getInt("maxVolume"));
         if (j.has("words")) {
             Set<String> w = new LinkedHashSet<>();
             JSONArray a = j.getJSONArray("words");
@@ -363,6 +368,7 @@ final class Remote {
         st.put("usage_permission", Usage.hasPermission(c));
         st.put("word_filter", WordFilterService.isEnabled(c));
         st.put("parent_mode", p.parentUnlocked());
+        st.put("volume_pct", Ui.volumePct(c));
 
         // Configuración: solo si cambió o cada 30 minutos.
         JSONObject cfg = new JSONObject();
@@ -375,6 +381,7 @@ final class Remote {
         cfg.put("bedEnd", p.bedEnd());
         cfg.put("bedDays", p.bedDays());
         cfg.put("wordAction", p.wordAction());
+        cfg.put("maxVolume", p.maxVolumePct());
         cfg.put("words", new JSONArray(p.words()));
         boolean periodic = full || now - s.getLong("fullAt", 0) > FULL_EVERY_MS;
         SharedPreferences.Editor ed = s.edit();
