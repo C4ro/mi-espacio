@@ -428,6 +428,7 @@ public class SetupActivity extends Activity {
         c.addView(limitCard("Lunes a viernes", prefs.limitWeekday(), prefs::setLimitWeekday), Ui.matchWrap(this, 14));
         c.addView(limitCard("Sábado y domingo", prefs.limitWeekend(), prefs::setLimitWeekend), Ui.matchWrap(this, 14));
         c.addView(continuousCard(), Ui.matchWrap(this, 14));
+        c.addView(volumeCard(), Ui.matchWrap(this, 14));
 
         // Hora de dormir
         LinearLayout bed = Ui.card(this);
@@ -483,6 +484,43 @@ public class SetupActivity extends Activity {
 
     private View limitCard(String title, int current, final IntSetter setter) {
         return limitCard(title, current, setter, LIMIT_STEPS, LIMIT_LABELS);
+    }
+
+    private static final int[] VOLUME_STEPS = {40, 60, 80, 100};
+
+    /** Volumen máximo de música y videos. */
+    private View volumeCard() {
+        LinearLayout card = Ui.card(this);
+        LinearLayout top = new LinearLayout(this);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        top.addView(Ui.text(this, "🔊 Volumen máximo", 17, Ui.INK, true),
+                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        int max = prefs.maxVolumePct();
+        top.addView(Ui.text(this, max >= 100 ? "Sin límite" : max + "%", 24, Ui.TEAL, true));
+        card.addView(top);
+        TextView hint = Ui.text(this, "Si sube el volumen de videos y juegos por encima, la tablet lo baja sola.",
+                14, Ui.MUTED, false);
+        hint.setPadding(0, dp(2), 0, dp(12));
+        card.addView(hint);
+        LinearLayout row = new LinearLayout(this);
+        for (int i = 0; i < VOLUME_STEPS.length; i++) {
+            final int v = VOLUME_STEPS[i];
+            boolean on = max == v;
+            TextView chip = Ui.text(this, v >= 100 ? "Sin límite" : v + "%", 14, on ? Color.WHITE : Ui.MUTED, true);
+            chip.setGravity(Gravity.CENTER);
+            chip.setBackground(Ui.rounded(this, on ? Ui.TEAL : Ui.SOFT, 10));
+            chip.setPadding(0, dp(9), 0, dp(9));
+            chip.setOnClickListener(x -> { prefs.setMaxVolumePct(v); show(TIME); });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, v >= 100 ? 1.6f : 1);
+            if (i > 0) lp.leftMargin = dp(6);
+            row.addView(chip, lp);
+        }
+        card.addView(row);
+        TextView now = Ui.text(this, "Volumen actual: " + Ui.volumePct(this) + "%. En el modo papás no se limita.",
+                13, Ui.MUTED, false);
+        now.setPadding(0, dp(10), 0, 0);
+        card.addView(now);
+        return card;
     }
 
     /** Uso seguido máximo + largo del descanso. */
@@ -827,6 +865,9 @@ public class SetupActivity extends Activity {
                         : "Sin límite de uso seguido",
                 prefs.continuousMin() > 0 ? "Luego " + prefs.breakMin() + " min de descanso" : "Puede usarla sin pausas",
                 TIME, true);
+        summaryRow(card, "🔊", prefs.maxVolumePct() >= 100 ? "Volumen sin límite"
+                        : "Volumen máximo " + prefs.maxVolumePct() + "%",
+                "Videos y juegos", TIME, true);
         summaryRow(card, "🌙", prefs.bedtimeOn()
                         ? "Dormir de " + Prefs.hhmm(prefs.bedStart()) + " a " + Prefs.hhmm(prefs.bedEnd())
                         : "Sin hora de dormir",
